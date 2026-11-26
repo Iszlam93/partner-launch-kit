@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner Activation Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FBF8FC; --surface:#FFFFFF; --surface2:#F4EEF6; --ink:#25152E; --muted:#6E5F78; --line:#E8DFEB;
+  --accent:#2E8F8A; --accent-ink:#FFFFFF; --focus:#2E8F8A; --pink:#EA4B7E;
+  --warn:#795000; --bad:#B42318; --shadow:none;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1A0F21; --surface:#25152E; --surface2:#2F1E3A; --ink:#F6EEF8; --muted:#C9B9D1; --line:#4A3556;
+  --accent:#5BC2BC; --accent-ink:#1A0F21; --focus:#5BC2BC; --pink:#EA4B7E;
+  --warn:#F6C26B; --bad:#FF9E95; --shadow:none;
+}
+:root{
+  --signal-ink:color-mix(in srgb,var(--pink) 67%,var(--ink));
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body.presenter{font-size:1.25rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{margin:auto;padding:1rem clamp(.75rem,3vw,2rem)}
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;padding:.6rem 0 1rem}
+.brand{display:flex;gap:.6rem;align-items:center}
+.mark{display:inline-flex;align-items:center;justify-content:center;flex:none}
+h1{margin:0;font-size:1.1rem;line-height:1.16}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.btn{min-height:40px;background:var(--surface);border:1px solid var(--line);cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;width:fit-content;max-width:100%;margin-bottom:1rem;background:var(--surface2);border:1px solid var(--line);border-radius:.75rem}
+.tab{min-height:40px;background:none;border:0;cursor:pointer;color:var(--muted);font-size:.88em}
+.tab:hover{color:var(--ink);background:var(--surface)}
+.tab[aria-selected="true"]{color:var(--bg);background:var(--ink)}
+.mono-label{font-size:.85rem;font-weight:700;color:var(--ink)}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+.layout.has-detail{grid-template-columns:minmax(0,1fr) minmax(24rem,34rem)}
+aside#detail{background:var(--surface);border:1px solid var(--line);position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto;padding:1.1rem}
+aside#detail[hidden]{display:none}
+.has-detail .col-next{display:none}
+.card{background:var(--surface);border:1px solid var(--line);padding:1rem 1.1rem}
+.card h2{margin:0 0 .6rem;font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.grid{display:grid;gap:1rem}
+#main{container-type:inline-size}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:62rem){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container (max-width:33rem){
+  .kpis{grid-template-columns:minmax(0,1fr)}
+}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.kpi .big{font-size:2.4rem;font-weight:600;line-height:1.1;letter-spacing:-.03em}
+.kpi .cap{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+.kpi .row{display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem}
+.tiercount{display:flex;gap:1rem;margin:.3rem 0 .5rem}
+.tiercount div{display:flex;flex-direction:column}
+.tiercount b{font-size:2rem;line-height:1.1;font-weight:600}
+.tiercount span{font-size:.78rem;color:var(--muted)}
+.segbar{display:flex;gap:2px;height:.6rem}
+.segbar i{display:block;border-radius:3px;min-width:4px}
+/* badges */
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .5rem;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.badge.t1{background:var(--accent);color:var(--accent-ink)}
+.badge.t2{background:var(--surface2);color:var(--ink)}
+.badge.t3{background:var(--surface2);color:var(--ink)}
+.badge.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.85);opacity:.4}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.badge.pop{animation:none}*{scroll-behavior:auto!important}}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;font-size:.75rem;font-weight:700;color:var(--accent-ink);flex:none}
+.dot.g{background:var(--accent)} .dot.a{background:var(--warn);border-radius:.3rem} .dot.r{background:var(--bad);border-radius:.15rem;transform:rotate(45deg)} .dot.r>span{transform:rotate(-45deg);display:block}
+.dot.n{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.dots{display:inline-flex;gap:.35rem;align-items:center}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:.3rem;align-items:center}
+/* selection */
+.selection-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.75rem 0 1rem;padding:0;list-style:none}
+.selection-path li{padding:.55rem;background:var(--surface2);border-radius:.7rem}
+.selection-path b,.selection-path span{display:block}
+.selection-path b{font-size:1.25rem}
+.selection-path span{font-size:.82rem}
+.selection-list{margin:.3rem 0 .65rem;padding-left:1.25rem}
+[data-selection]{margin-top:.25rem}
+/* breaks */
+.brk{display:grid;grid-template-columns:minmax(0,1fr) minmax(2rem,24%) auto;gap:.5rem .65rem;align-items:center}
+.brk button.nm{background:none;border:0;text-align:left;cursor:pointer;padding:.2rem 0}
+.brk .segbar{width:100%}
+.brk .nm b{display:block}
+.brk .nm small{color:var(--muted)}
+.brk .cnt{font-size:1.6rem;font-weight:600;color:var(--bad)}
+.rule{margin:.8rem 0 0;padding:.65rem .8rem;border-left:4px solid var(--pink);background:var(--surface2);border-radius:.4rem;font-size:.9rem}
+.rule b{font-weight:700}
+/* table */
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-bottom:.8rem}
+.filters label{display:flex;flex-direction:column;gap:.25rem;min-width:0;font-size:.92rem;font-weight:600}
+.filters select{background:var(--surface);border:1px solid var(--line);padding:.4rem .6rem;width:100%;min-width:0}
+.tablewrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:60rem}
+th{position:sticky;top:0;background:var(--surface2);text-align:left;font-weight:600;font-size:.9rem;white-space:nowrap;padding:0}
+th button{background:none;border:0;cursor:pointer;font-weight:600;padding:.6rem .7rem;width:100%;text-align:left}
+th button:hover{color:var(--accent)}
+th .arr{color:var(--signal-ink)}
+td{padding:.95rem .9rem;border-top:1px solid var(--line);vertical-align:top;font-size:.95rem;line-height:1.4}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+tbody tr.sel td{background:color-mix(in srgb,var(--pink) 12%,transparent)}
+td .pn{background:none;border:0;font-weight:700;cursor:pointer;padding:0;text-align:left;font-size:1rem}
+td small{color:var(--muted);display:block;font-size:.85rem;margin-top:.15rem}
+td small.ev{font-size:.8rem;color:var(--ink);opacity:.85;margin-top:.35rem;max-width:26rem;line-height:1.4}
+.mods{display:inline-flex;gap:2px}
+.mods i{font-style:normal;font-size:.65rem;width:1.1rem;height:1.1rem;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+.mods i.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nextcell{max-width:24rem;font-size:.95rem}
+.empty{padding:1.5rem;text-align:center;color:var(--muted)}
+/* detail */
+.dh{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start}
+.dh h2{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.03em}
+.dh p{margin:.1rem 0 0;color:var(--muted);font-size:.9rem}
+.sec{margin-top:1.1rem;padding-top:.35rem}
+.sec h3{margin:0 0 .6rem;font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);font-weight:700}
+.score{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;align-items:center;margin-bottom:.65rem}
+.score .nm{font-weight:600}
+.score .desc{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin-top:-.1rem}
+.seg3{display:inline-flex;border:1.5px solid var(--line);border-radius:.55rem;overflow:hidden}
+.seg3 label{position:relative;cursor:pointer}
+.seg3 input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg3 span{display:block;width:2.4rem;text-align:center;padding:.3rem 0;font-weight:600}
+.seg3 input:checked+span{background:var(--accent);color:var(--accent-ink)}
+.seg3 input:focus-visible+span{outline:3px solid var(--focus);outline-offset:-3px}
+.seg3 label+label{border-left:1.5px solid var(--line)}
+.totalbox{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border-radius:.7rem;padding:.7rem .9rem;margin-top:.3rem;flex-wrap:wrap}
+.totalbox .tot{font-size:2.4rem;font-weight:600;line-height:1}
+.totalbox .tot small{font-size:1rem;color:var(--muted)}
+.gauge{display:flex;gap:2px;margin-top:.6rem;height:.55rem}
+.gauge i{display:block;flex:1;background:var(--line);border-radius:3px}
+.gauge i.on{background:var(--accent)}
+.gauge i.cur{background:var(--pink)}
+.gl{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:.15rem}
+.note{font-size:.82rem;color:var(--muted);margin-top:.4rem}
+.note b{color:var(--signal-ink)}
+.stagebar{display:flex;gap:2px}
+.stagebar li{flex:1;list-style:none;text-align:center;padding:.45rem .1rem;background:var(--surface2);font-size:.78rem;font-weight:600;color:var(--muted);border-radius:4px}
+.stagebar li.done{background:var(--accent-soft);color:var(--ink)}
+.stagebar li.cur{background:var(--accent);color:var(--accent-ink)}
+ul.stagebar{margin:0;padding:0}
+.kv{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin-top:.6rem;font-size:.85rem;color:var(--muted)}
+.kv b{color:var(--ink);font-weight:600}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap}
+.chip{font-size:.78rem;padding:.2rem .55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.charts{display:grid;grid-template-columns:1fr;gap:.8rem}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .ct{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.1rem}
+.chart .ct b{}
+.li{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;margin-bottom:.55rem;font-size:.88rem}
+.li .v{font-weight:600}
+.li .bar{grid-column:1/-1;height:.4rem;background:var(--surface2);border-radius:3px;overflow:hidden}
+.li .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.lay{display:flex;gap:.6rem;align-items:flex-start;margin-bottom:.45rem;font-size:.88rem}
+.lay small{color:var(--muted);display:block}
+.diag{margin-top:.6rem;padding:.7rem .85rem;background:var(--surface2);border-left:4px solid var(--pink);border-radius:.4rem;font-size:.92rem}
+.plays{margin:0;padding:0;list-style:none;display:grid;gap:.45rem}
+.plays li{padding:.55rem .75rem;border:1px solid var(--line);border-radius:.55rem;font-size:.9rem}
+.plays li b{display:block}
+.plays li span{color:var(--muted);font-size:.84rem}
+.plays li.prime{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,transparent)}
+.sub2{font-size:.8rem;color:var(--muted);margin:.7rem 0 .3rem}
+.nextbox{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.7rem .85rem;background:var(--surface2);border-radius:.55rem}
+.xbtn{background:none;border:1px solid var(--line);border-radius:999px;width:2.5rem;height:2.5rem;flex:none;cursor:pointer;font-size:1.1rem;line-height:1}
+.kit-launch{margin-top:.7rem}
+.kit-activity .kv{margin-bottom:.6rem}
+.kit-activity a{color:var(--accent)}
+.kit-follow{background:var(--surface2);border-radius:.7rem;padding:.75rem .9rem;margin:.65rem 0}
+.kit-follow p{margin:.25rem 0 0}
+.follow-list{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.follow-list li{padding:.7rem .9rem;background:var(--surface2);border-radius:.7rem}
+.follow-list p{margin:.25rem 0 0}
+.follow-list button{margin-right:.5rem}
+.kit-row-status:empty{display:none}
+/* problem chips + plan */
+.pchip{display:inline-block;font-weight:700;font-size:.9rem;padding:.25rem .7rem;border-radius:999px;line-height:1.3}
+.pchip.r{background:var(--bad);color:var(--accent-ink)}
+.pchip.a{background:var(--warn);color:var(--accent-ink)}
+.pchip.g{background:var(--accent);color:var(--accent-ink)}
+.pchip.n{background:var(--surface2);color:var(--ink);border:1.5px dashed var(--muted)}
+.pchip.big{font-size:1.15rem;padding:.4rem .95rem}
+.evid{margin:.55rem 0 0;font-size:1rem}
+.dmeta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;margin-top:.6rem;font-size:.95rem;color:var(--muted)}
+.dmeta b{color:var(--ink)}
+.hc{list-style:none;margin:.8rem 0 0;padding:.6rem .8rem;background:var(--surface2);border-radius:.55rem;display:grid;gap:.3rem;font-size:.95rem}
+.hc li{display:flex;justify-content:space-between;gap:.8rem}
+.hc li>b{flex:none}
+.hw{font-weight:700}
+.hw.g{color:var(--accent)} .hw.a{color:var(--warn)} .hw.r{color:var(--bad)} .hw.n{color:var(--muted)}
+.hct{font-size:.85rem;color:var(--muted);margin:.9rem 0 0;font-weight:600}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.acts li{display:grid;grid-template-columns:2rem 1fr;gap:.7rem;padding:.75rem .85rem;background:var(--surface2);border-radius:.7rem}
+.acts .num{width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;display:flex;align-items:center;justify-content:center}
+.acts b{display:block;font-size:1rem;line-height:1.35}
+.acts .meta{display:grid;gap:.1rem;margin-top:.35rem;font-size:.88rem;color:var(--muted)}
+.acts .meta span b{display:inline;font-size:inherit;color:var(--ink)}
+.target{padding:.75rem .9rem;border-left:4px solid var(--pink);background:var(--surface2);border-radius:.4rem;font-size:1.05rem;font-weight:700;margin-bottom:.9rem}
+details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:.2rem 0}
+details.more[open]>summary{margin-bottom:.7rem}
+.tblnote{margin:0 0 .6rem;font-size:.95rem;color:var(--muted)}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:var(--ink);padding:1.3rem;max-width:42rem;width:calc(100% - 2rem);box-shadow:var(--shadow)}
+dialog::backdrop{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+dialog h2{margin:0 0 .3rem}
+.mv{display:grid;grid-template-columns:1fr auto auto;gap:.5rem .9rem;align-items:center;margin:.8rem 0;padding:0;list-style:none}
+.mv li{display:contents}
+.up{color:var(--accent);font-weight:700} .down{color:var(--bad);font-weight:700}
+.dfoot{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1rem}
+/* tooltip */
+#tip{position:fixed;z-index:100;pointer-events:none;background:var(--ink);color:var(--bg);padding:.35rem .6rem;border-radius:.4rem;font-size:.8rem;opacity:0;transition:opacity .1s;max-width:16rem}
+details.tv{margin-top:.6rem;font-size:.82rem;color:var(--muted)}
+details.tv table{min-width:0;margin-top:.4rem;font-size:.78rem}
+details.tv td,details.tv th{padding:.2rem .5rem;position:static}
+footer{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media (max-width:1100px){
+  .layout.has-detail{grid-template-columns:minmax(0,1fr)}
+  .has-detail aside#detail{position:fixed;inset:0;z-index:50;max-height:none;border-radius:0;top:0}
+  .has-detail .col-next{display:table-cell}
+}
+@media (max-width:600px){
+  .kpi .big{font-size:2rem}
+  .filters label{flex:1 1 9rem}
+  .brk .cnt small{display:block}
+  .score .nm{overflow-wrap:anywhere}
+  .tablewrap table,.tablewrap thead,.tablewrap tbody{display:block;min-width:0}
+  .tablewrap thead tr{display:flex;flex-wrap:wrap;gap:.25rem;padding:.5rem;background:var(--surface2)}
+  .tablewrap th{position:static;white-space:normal;border-radius:999px;background:var(--surface)}
+  .tablewrap th button{padding:.4rem .65rem;font-size:.875rem}
+  .tablewrap tbody tr{display:grid;padding:.8rem 1rem;gap:.5rem;border-top:1px solid var(--line)}
+  .tablewrap td,.has-detail .tablewrap .col-next{display:block;max-width:none}
+  .tablewrap td{border:0;padding:0;overflow-wrap:anywhere}
+  .tablewrap tbody tr:hover td,.tablewrap tbody tr.sel td{background:none}
+  .tablewrap tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+  .tablewrap tbody tr.sel{background:color-mix(in srgb,var(--pink) 12%,var(--surface))}
+}
+/* Clean pass */
+.wrap{max-width:1180px;padding-top:1.25rem}
+.top{padding-bottom:.9rem;margin-bottom:.75rem;border-bottom:1px solid var(--line)}
+.top h1{letter-spacing:-.01em}
+.card,aside#detail{padding:clamp(1rem,2.6vw,1.6rem)}
+.card,aside#detail,.tablewrap,dialog{border-radius:1.25rem}
+.filters select{min-height:44px}
+.kpi .cap,.brk .nm small{font-size:.875rem}
+.kpi .cap{margin-top:.45rem}
+
+/* Minimal VONQ-style skin */
+body{letter-spacing:-.006em}
+.mono,.mono-label,.badge,.chip{font-family:var(--sans)}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+.mark{height:2rem;padding:0 .7rem;border-radius:999px;background:var(--pink);color:#fff;font:800 .82rem var(--sans);letter-spacing:.08em}
+.btn,.tab{border-radius:999px;padding:.45rem 1.05rem;font-weight:600}
+.btn:hover,.xbtn:hover{border-color:var(--ink)}
+.btn.primary,.kit-launch{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.primary:hover,.kit-launch:hover{opacity:.9;border-color:var(--pink)}
+.filters select,.seg3{border-radius:.7rem;border-color:var(--line);background:var(--surface)}
+.filters select:focus,.seg3:focus-within{border-color:var(--accent)}
+.seg3 span{display:grid;place-items:center;min-height:44px;padding:0}
+.badge,.chip{padding:.12rem .6rem;border:0}
+.chip{background:var(--surface2)}
+.stagebar li.done{background:var(--accent);color:var(--accent-ink)}
+.stagebar li.cur{background:var(--pink);color:#fff}
+.kit-activity a{overflow-wrap:anywhere}
+@media (max-width:1100px){
+  .has-detail aside#detail{border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">VONQ</span>
+      <h1>Partner Activation Tracker</h1>
+    </div>
+    <div class="tools">
+      <button class="btn primary" id="btnRetier" type="button">Quarterly re-tier</button>
+      <button class="btn" id="btnPresenter" type="button" aria-pressed="false">Presenter mode</button>
+      <button class="btn" id="btnTheme" type="button" aria-pressed="false">Dark theme</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="tab-portfolio" aria-selected="true" data-view="portfolio">Portfolio overview</button>
+    <button class="tab" role="tab" id="tab-partners" aria-selected="false" data-view="partners">Partner table</button>
+  </div>
+
+  <div class="layout" id="layout">
+    <main id="main" tabindex="-1"></main>
+    <aside id="detail" hidden aria-label="Partner detail" tabindex="-1"></aside>
+  </div>
+
+  <footer>
+    <span>Concept demo, in progress · by Islam Elsaeed · all partners and numbers are invented for illustration</span>
+    <span class="mono">Data as of 15 Nov 2026 (illustrative)</span>
+  </footer>
+</div>
+
+<dialog id="retier" aria-labelledby="rtTitle"></dialog>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- constants ---------- */
+var ASOF = new Date(2026, 10, 15);
+var MONTHS = ["Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026","Nov 2026"];
+var MODS = ["Write","Distribute","Attract","Screen","Interview","Score"];
+var MODS_SHORT = ["W","D","A","S","I","Sc"];
+var READINESS_CHECKS = [
+  "Can offer EQO to customers within 90 days, starting with Screen",
+  "Has a named launch owner",
+  "VONQ can see its customer orders"
+];
+var CRIT = [
+  {k:"Customer reach", d:["Small base, mostly SMB or poor fit for AI screening","Mid-size base, some high-volume hirers","Large base, many high-volume hirers or agencies"]},
+  {k:"Modules connected", d:["Distribution only, or nothing live","2 to 3 modules live","4 or more modules live, incl. screening"]},
+  {k:"EQO usage today", d:["No paid usage yet","Some paid usage, flat or low","Strong and growing paid usage"]},
+  {k:"Fit with VONQ priorities", d:["Niche, little visibility","Solid regional name","Brand name, Europe focus, or a segment to win"]},
+  {k:"Track record with VONQ", d:["Slow, no joint activity","Replies, joins some activities","Fast, co-markets, shares data"]}
+];
+var USAGE_CRITERION = 2, TRACK_RECORD_CRITERION = 4;
+var LAYERS = [
+  {s:"Check 1", n:"Did VONQ set the partner up?", q:"Live, trained, ready to launch."},
+  {s:"Check 2", n:"Did the partner tell its customers?", q:"If red, fix: help the partner market it (banner, email, train their sales)."},
+  {s:"Check 3", n:"Do customers use it once they know?", q:"If red, fix: clearer value, or a button in the right place in the product."}
+];
+var FLAGTXT = {g:"pass", a:"watch", r:"fail", n:"not yet"};
+var FLAGCH = {g:"✓", a:"!", r:"×", n:"–"};
+
+/* ---------- invented data ---------- */
+function gen(end, days, pw, seed){
+  var out = [], live = (days == null) ? 0 : Math.min(12, Math.ceil(days / 30));
+  for (var i = 0; i < 12; i++){
+    var k = i - (12 - live);
+    if (k < 0 || end === 0){ out.push(0); continue; }
+    var t = (k + 1) / live;
+    var v = end * Math.pow(t, pw);
+    v = v * (1 + 0.06 * Math.sin(seed + i * 1.7) * (1 - t * 0.5));
+    if (i === 11) v = end;
+    out.push(Math.max(0, Math.round(v)));
+  }
+  return out;
+}
+function P(o){
+  o.cust = gen(o.custEnd, o.days, o.pwC || 1.3, o.id.charCodeAt(0));
+  o.usage = gen(o.usageEnd, o.days, o.pwU || 1.6, o.id.charCodeAt(0) + 3);
+  o.record = o.record || tierOf(sum(o.scores));
+  o.baseScores = o.scores.slice();
+  return o;
+}
+var PARTNERS = [
+ P({id:"A", name:"Partner A", type:"ATS", region:"NL", seg:"Enterprise", scores:[3,3,3,3,2], stage:3+1, mods:[0,1,2,3,4], days:420, custEnd:46, usageEnd:18200, fp:21, seen:82, trained:90, attach:68, repeat:74, flags:"ggg", next:"Co-author a case study; schedule the December business review", owner:"Partnerships lead"}),
+ P({id:"B", name:"Partner B", type:"HCM", region:"DE", seg:"Enterprise", scores:[3,3,2,3,3], stage:3, mods:[0,1,2,3], days:96, custEnd:9, usageEnd:1400, fp:52, seen:31, trained:18, attach:22, repeat:11, flags:"gra", pwC:.7, pwU:.8, next:"Joint activation plan and live sales/CS training for the DE team", owner:"PMM + Partnerships"}),
+ P({id:"C", name:"Partner C", type:"Agency CRM", region:"UK", seg:"Mid-market", scores:[2,2,2,2,2], stage:4, mods:[1,2,3], days:260, custEnd:24, usageEnd:5100, fp:34, seen:64, trained:55, attach:41, repeat:52, flags:"gga", next:"Next-module campaign: add Interview to the attached customers", owner:"Partnerships"}),
+ P({id:"D", name:"Partner D", type:"ATS", region:"FR", seg:"Mid-market", scores:[2,2,1,3,3], stage:3, mods:[1,2], days:54, custEnd:3, usageEnd:260, fp:38, seen:58, trained:62, attach:14, repeat:null, flags:"ggr", next:"Build a value story (cost per screened hire) and a prompt at the job-post step", owner:"PMM"}),
+ P({id:"E", name:"Partner E", type:"HCM", region:"Nordics", seg:"SMB", scores:[1,1,1,1,2], stage:1, mods:[], days:null, custEnd:0, usageEnd:0, fp:null, seen:null, trained:null, attach:null, repeat:null, flags:"rnn", next:"Agree scope beyond distribution; set a go-live date", owner:"Product"}),
+ P({id:"F", name:"Partner F", type:"Agency CRM", region:"US", seg:"SMB", scores:[1,2,1,1,1], stage:2, mods:[1,2], days:75, custEnd:0, usageEnd:0, fp:null, seen:12, trained:0, attach:8, repeat:null, flags:"ara", pwC:.7, pwU:.7, next:"Send the self-serve kit and a templated announcement", owner:"PMM"}),
+ P({id:"G", name:"Partner G", type:"ATS", region:"UK", seg:"Enterprise", scores:[3,2,1,3,3], stage:2, mods:[1,2,3], days:82, custEnd:0, usageEnd:0, fp:null, seen:19, trained:10, attach:0, repeat:null, flags:"grn", next:"Joint launch plan; train partner sales and CS live; in-app moment", owner:"PMM + Partnerships"}),
+ P({id:"H", name:"Partner H", type:"HCM", region:"NL", seg:"Mid-market", scores:[2,3,2,2,2], stage:3, mods:[0,1,2,3], days:68, custEnd:6, usageEnd:520, fp:44, seen:71, trained:66, attach:28, repeat:null, flags:"ggr", pwC:.8, pwU:.8, next:"Show screening time saved; add an in-app moment on first shortlist", owner:"PMM"}),
+ P({id:"I", name:"Partner I", type:"ATS", region:"DE", seg:"SMB", scores:[1,1,1,2,2], stage:4, mods:[1], days:140, custEnd:3, usageEnd:180, fp:77, seen:40, trained:30, attach:12, repeat:20, flags:"gaa", record:2, next:"Recorded training and a talk track; ask for the next module", owner:"Partnerships"}),
+ P({id:"J", name:"Partner J", type:"Agency CRM", region:"Nordics", seg:"Mid-market", scores:[2,1,1,2,3], stage:0, mods:[], days:null, custEnd:0, usageEnd:0, fp:null, seen:null, trained:null, attach:null, repeat:null, flags:"gnn", record:3, next:"Set the joint success goal at signing; send the partner one-pager", owner:"Partnerships"}),
+ P({id:"K", name:"Partner K", type:"HCM", region:"US", seg:"Enterprise", scores:[3,3,3,3,3], stage:4, mods:[0,1,2,3,4,5], days:610, custEnd:58, usageEnd:24600, fp:18, seen:88, trained:95, attach:77, repeat:81, flags:"ggg", next:"Quarterly business review; co-marketing event in Q1", owner:"Partnerships lead"}),
+ P({id:"L", name:"Partner L", type:"Agency CRM", region:"FR", seg:"SMB", scores:[1,1,2,1,1], stage:3, mods:[1], days:110, custEnd:2, usageEnd:150, fp:71, seen:64, trained:20, attach:9, repeat:15, flags:"agr", record:2, pwC:.8, pwU:.8, next:"Add an in-app prompt at first use; share a one-line value story", owner:"PMM"})
+];
+/* fix stage indexes: A and K are Grow (4); C Grow (4); I Grow (4) */
+PARTNERS[0].stage = 4;
+
+/* ---------- logic ---------- */
+function sum(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+function tierOf(total){ return total >= 13 ? 1 : (total >= 9 ? 2 : 3); }
+var TIERNAME = {1:"Tier 1 · top focus", 2:"Tier 2 · standard", 3:"Tier 3 · self-service"};
+function scoreAt(p, i){
+  var a = kitActivity[p.id];
+  if (i !== TRACK_RECORD_CRITERION || !a || a.firstApproval === null) return p.scores[i];
+  return Math.max(p.scores[i], kitLaunchLive(a) ? 3 : 2);
+}
+function total(p){ return sum(CRIT.map(function(criterion, i){ return scoreAt(p, i); })); }
+function screenLive(p){ return p.days != null && p.mods.indexOf(MODS.indexOf("Screen")) >= 0; }
+function tier(p){ return tierOf(total(p)); }
+function median(a){ if (!a.length) return null; var s = a.slice().sort(function(x,y){return x-y;}), m = Math.floor(s.length/2); return s.length % 2 ? s[m] : (s[m-1]+s[m])/2; }
+function fmt(n){ return Number(n).toLocaleString("en-GB"); }
+// The stuck metric uses the original lifecycle stage and time since technical go-live.
+function isStuck(p){ return (p.stage === 2 || p.stage === 3) && p.days != null && p.days > 60; }
+function golive(p){ if (p.days == null) return null; var d = new Date(ASOF.getTime() - p.days * 86400000); return d.toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}); }
+function el(id){ return document.getElementById(id); }
+function byId(id){ for (var i = 0; i < PARTNERS.length; i++) if (PARTNERS[i].id === id) return PARTNERS[i]; return null; }
+function badge(t, pop){ return '<span class="badge t' + t + (pop ? " pop" : "") + '">' + TIERNAME[t] + '</span>'; }
+function dot(f, label){ return '<span class="dot ' + f + '" role="img" aria-label="' + label + ": " + FLAGTXT[f] + '"><span>' + FLAGCH[f] + '</span></span>'; }
+function worst(p){ var s = 0; for (var i = 0; i < 3; i++){ var f = p.flags[i]; s = Math.max(s, f === "r" ? 3 : f === "a" ? 2 : 0); } return s; }
+
+var PROB = {
+  setup:   {label:"VONQ setup not finished", cls:"r", rank:0},
+  unaware: {label:"Customers don't know it exists", cls:"r", rank:1},
+  unused:  {label:"Customers know, but don't use it", cls:"r", rank:2},
+  watch:   {label:"Slowing down: watch", cls:"a", rank:3},
+  notlive: {label:"Not live yet", cls:"n", rank:4},
+  healthy: {label:"Healthy: grow it", cls:"g", rank:5}
+};
+var PROBKEYS = ["setup","unaware","unused","watch","notlive","healthy"];
+var CHECKMAP = {"1":"setup","2":"unaware","3":"unused"};
+var HCNAMES = ["VONQ setup","Customers know about it","Customers use it"];
+
+function mainProblem(p){
+  var f = p.flags;
+  if (p.days == null) return "notlive";
+  if (f[0] === "r") return "setup";
+  if (f[1] === "r") return "unaware";
+  if (f[2] === "r") return "unused";
+  if (f[0] === "a" || f[1] === "a" || f[2] === "a") return "watch";
+  return "healthy";
+}
+var AMBERTXT = ["parts of the VONQ setup are still open", "not enough of their customers know about it", "usage is slipping"];
+function ambers(p){ var am = [], i; for (i = 0; i < 3; i++) if (p.flags[i] === "a") am.push(AMBERTXT[i]); return am; }
+function evidence(p, key){
+  var n = p.cust[11], s = p.seen, tr = p.trained, at = p.attach, rp = p.repeat;
+  var cnt = n === 1 ? "1 customer is" : n + " customers are";
+  var act = n === 1 ? "1 active customer" : n + " active customers";
+  switch (key){
+    case "notlive": return p.stage === 0 ? "Still at signing; integration not started." : "Contract signed; integration not finished.";
+    case "setup": return "Live for " + p.days + " days, but VONQ's side of the setup (integration, training, launch kit) is not finished.";
+    case "unaware":
+      if (s != null && tr != null) return "Only " + s + "% of their customers saw the announcement, and " + tr + "% of their sales/CS team is trained.";
+      if (s != null) return "Only " + s + "% of their customers saw the announcement.";
+      if (tr != null) return "Only " + tr + "% of their sales/CS team is trained.";
+      return "No customer announcement or team training recorded yet.";
+    case "unused":
+      return (s != null ? s + "% saw it" : "Customers know about it") + ", but " + (n === 0 ? "no customers are active" : "only " + cnt + " active") + (at != null ? " and " + at + "% use more than one module." : ".");
+    case "watch":
+      return "Early warning: " + ambers(p).join(", and ") + ". Today: " + act + (rp != null ? ", " + rp + "% still using it after 90 days." : ".");
+    default:
+      return act + (rp != null ? ", " + rp + "% still using it after 90 days." : ".");
+  }
+}
+
+function playbook(p){
+  var key = mainProblem(p), t = tier(p), n = p.cust[11], A, target;
+  var tr = t === 1 ? "45-min live session" : (t === 2 ? "recorded session" : "self-serve video");
+  var em = t === 1 ? "joint" : (t === 2 ? "co-branded" : "standard");
+  switch (key){
+    case "unaware":
+      A = [
+        {a:"Train the partner's sales and customer-success team (" + tr + ")", o:"PMM", w:"this week", s:"Talk track + one-pager"},
+        {a:"Put an in-app banner on the job-posting screen", o:"Partner's product team (copy from VONQ)", w:"within 2 weeks", s:"Banner copy (2 versions)"},
+        {a:"Send a " + em + " launch email to their customers and invite them to a short demo webinar", o:"Partner marketing with PMM", w:"within 30 days", s:"Email template + webinar-in-a-box"}
+      ];
+      target = "Customers who saw it: from " + (p.seen == null ? 0 : p.seen) + "% to 70% in 30 days.";
+      break;
+    case "unused":
+      A = [
+        {a:"Call 5 of their customers who saw it but didn't use it, to find out why", o:"PMM + partner customer success", w:"this week", s:"Call script (5 questions)"},
+        {a:"Add a 'Screen these candidates with AI' button at the moment applications arrive", o:"Partner product team with VONQ product", w:"within 30 days", s:"Button spec + screenshots"},
+        {a:"Give recruiters a one-page value story: time saved per job, with a real example", o:"PMM", w:"within 2 weeks", s:"Value one-pager"}
+      ];
+      target = n === 0 ? "Active customers: first 5 active customers in 60 days." : "Active customers: from " + n + " to " + (2 * n) + " in 60 days.";
+      break;
+    case "setup":
+      A = [
+        {a:"Agree the missing integration steps and a go-live date with the partner's product team", o:"VONQ product + Partnerships", w:"this week", s:"Integration checklist"},
+        {a:"Name one owner on each side and hold a weekly 15-minute check-in until live", o:"Partnerships", w:"this week", s:"Check-in agenda"},
+        {a:"Prepare the launch kit now so launch starts the day it goes live", o:"PMM", w:"within 2 weeks", s:"Launch kit"}
+      ];
+      target = "Fully live within 30 days.";
+      break;
+    case "notlive":
+      A = [
+        {a:"Agree a joint success goal and go-live date", o:"Partnerships", w:"within 2 weeks", s:"Joint success goal (one page)"},
+        {a:"Share the partner one-pager and the launch checklist", o:"PMM", w:"this week", s:"Partner one-pager + launch checklist"},
+        {a:"Book the integration kick-off with VONQ product", o:"Product", w:"within 2 weeks", s:"Kick-off invite"}
+      ];
+      target = "Go-live date agreed within 2 weeks.";
+      break;
+    case "watch":
+      A = [
+        {a:"Raise the early warning with the partner (" + ambers(p).join("; ") + ") and agree one fix", o:"Partnerships", w:"next monthly check-in", s:"Monthly scorecard"},
+        {a:"Send the relevant kit refresh", o:"PMM", w:"within 2 weeks", s:"Refreshed talk track + one-pager"},
+        {a:"Re-check the numbers", o:"Partnerships", w:"in 30 days", s:"Updated scorecard"}
+      ];
+      target = "Back to green within 30 days.";
+      break;
+    default:
+      A = [
+        {a:"Co-write a case study with numbers", o:"PMM", w:"within 30 days", s:"Case study template"},
+        {a:"Offer the next EQO module to customers already using it", o:"Partnerships + PMM", w:"within 30 days", s:"Module one-pager"},
+        t === 1 ? {a:"Plan a joint event or webinar", o:"Partnerships + PMM", w:"this quarter", s:"Event plan"} : {a:"Feature them in the partner newsletter", o:"PMM", w:"this quarter", s:"Newsletter slot"}
+      ];
+      target = "One more module adopted by 20% of active customers this quarter.";
+  }
+  return {key:key, actions:A, target:target};
+}
+
+/* ---------- state ---------- */
+var S = {view:"portfolio", sel:null, filt:{tier:"", screen:"", prob:""}, sort:{key:"urgency", dir:1}, lastRow:null};
+
+/* ---------- launch kit activity ---------- */
+var kitActivity = {}, kitRaw;
+var KIT_ASSETS = {email:"Customer email", linkedin:"LinkedIn post", banner:"In-app banner", checklist:"30-day checklist", onepager:"One-pager", faq:"FAQ", script:"Call script", custom:"Custom links"};
+function readKitActivity(){
+  var raw;
+  try { raw = localStorage.getItem("plk_events"); } catch (e) { raw = null; }
+  if (raw === kitRaw) return;
+  kitRaw = raw;
+  kitActivity = {};
+  try {
+    var events = JSON.parse(raw);
+    var allowed = ["kit_invited","kit_opened","brand_saved","kit_approved","asset_copied","asset_downloaded","link_clicked","screen_enabled"];
+    var sources = ["email","linkedin","banner","onepager","faq","script","other"];
+    if (Array.isArray(events) && events.every(function(e){
+      return e && /^[A-L]$/.test(e.partnerId) && allowed.indexOf(e.type) >= 0 &&
+        typeof e.id === "string" && typeof e.ts === "string" && isFinite(Date.parse(e.ts)) &&
+        typeof e.asset === "string" && (e.asset === "" || e.asset === "checklist" || sources.slice(0, 6).indexOf(e.asset) >= 0) &&
+        sources.indexOf(e.channel) >= 0 && typeof e.linkId === "string" && typeof e.simulated === "boolean" &&
+        (e.type !== "screen_enabled" || e.simulated);
+    })) events.forEach(function(e){
+      var a = kitActivity[e.partnerId] || (kitActivity[e.partnerId] = {opens:0, branded:0, assets:0, clicks:0, simulatedClicks:0, enabled:0, approved:0, firstApproval:null, lastTrackedClick:null, last:"", simulated:false, clicksByAsset:{}});
+      var timestamp = Date.parse(e.ts);
+      if (e.type === "kit_opened") a.opens++;
+      if (e.type === "brand_saved") a.branded++;
+      if (e.type === "kit_approved"){
+        a.approved++;
+        if (!e.simulated && (a.firstApproval === null || timestamp < a.firstApproval)) a.firstApproval = timestamp;
+      }
+      if (e.type === "asset_copied" || e.type === "asset_downloaded") a.assets++;
+      if (e.type === "link_clicked"){
+        a.clicks++;
+        if (e.simulated) a.simulatedClicks++;
+        else if (e.linkId && (a.lastTrackedClick === null || timestamp > a.lastTrackedClick)) a.lastTrackedClick = timestamp;
+        var asset = e.asset || "custom";
+        a.clicksByAsset[asset] = (a.clicksByAsset[asset] || 0) + 1;
+      }
+      if (e.type === "screen_enabled" && e.simulated) a.enabled++;
+      if (!a.last || timestamp > Date.parse(a.last)) a.last = e.ts;
+      a.simulated = a.simulated || e.simulated;
+    });
+  } catch (e) {}
+  if (el("main").firstElementChild) renderMain();
+  if (S.sel) renderDetail();
+}
+function kitLaunchLive(a){
+  return a.firstApproval !== null && a.lastTrackedClick !== null && a.lastTrackedClick >= a.firstApproval;
+}
+function kitLaunchStatus(a){
+  if (!a) return "No kit yet";
+  if (kitLaunchLive(a)) return "Launch live";
+  if (a.enabled || a.simulatedClicks) return "Launch live (simulated)";
+  if (a.firstApproval !== null) return "Kit approved";
+  if (a.clicks) return "Tracked clicks recorded";
+  if (a.assets) return "Assets copied or downloaded";
+  if (a.branded) return "Kit branded";
+  if (a.opens) return "Kit opened";
+  return "Kit created";
+}
+function kitScoreImpact(p, a){
+  var change = scoreAt(p, TRACK_RECORD_CRITERION) - p.scores[TRACK_RECORD_CRITERION];
+  var note = a.firstApproval === null ? "" : change
+    ? "Track record with VONQ +" + change + " from " + (kitLaunchLive(a) ? "the approved kit and post-approval clicks." : "kit approval.")
+    : "Track record with VONQ is already scored at " + p.scores[TRACK_RECORD_CRITERION] + "/3.";
+  if (a.enabled && p.scores[USAGE_CRITERION] === 1){
+    note += (note ? " " : "") + "If paid usage is confirmed: " + (total(p) + 1) + "/15.";
+  }
+  return note;
+}
+function kitLaunchesHTML(){
+  var ids = Object.keys(kitActivity).sort(function(a,b){ return Date.parse(kitActivity[b].last) - Date.parse(kitActivity[a].last) || a.localeCompare(b); });
+  if (!ids.length) return '<p>Launch status and score changes appear here when a partner has Launch Kit activity.</p>';
+  return '<ul class="follow-list">' + ids.map(function(id){
+    var p = byId(id), a = kitActivity[id], impact = kitScoreImpact(p, a);
+    return '<li><button type="button" class="btn" data-open="' + id + '">' + p.name + '</button><b>' + kitLaunchStatus(a) + '</b> · ' + total(p) + '/15' +
+      (impact ? '<p>' + impact + '</p>' : '') + '</li>';
+  }).join("") + '</ul>';
+}
+function kitActivityHTML(p){
+  var a = kitActivity[p.id];
+  if (!a) return "";
+  var impact = kitScoreImpact(p, a);
+  var topAsset = Object.keys(a.clicksByAsset).sort(function(x,y){ return a.clicksByAsset[y] - a.clicksByAsset[x] || x.localeCompare(y); })[0];
+  return '<div class="sec kit-activity"><h3>Launch kit activity</h3><div class="kv"><span>Kit opened <b>' + a.opens +
+    '</b></span><span>Assets copied or downloaded <b>' + a.assets + '</b></span><span>Link clicks <b>' + a.clicks +
+    '</b>' + (a.simulatedClicks ? ' (' + a.simulatedClicks + ' simulated)' : '') +
+    '</span>' + (a.approved ? '<span>Kit approved <b>Yes</b></span>' : '') + '<span>Last activity <b>' + new Date(a.last).toLocaleDateString("en-GB") + '</b></span>' +
+    (a.enabled ? '<span>Customers turned Screen on (simulated) <b>' + a.enabled + '</b></span>' : "") + '</div>' +
+    (topAsset ? '<p>Most clicked asset: <b>' + KIT_ASSETS[topAsset] + '</b> (' + a.clicksByAsset[topAsset] + ' clicks)</p>' : '') +
+    '<div class="kit-follow"><b>Launch status · ' + kitLaunchStatus(a) + '</b>' + (impact ? '<p>' + impact + '</p>' : '') + '</div>' +
+    (a.simulated ? '<p class="note">Includes simulated activity from the Partner Launch Kit demo.</p>' : "") +
+    '<a href="../gtm_app/partner_launch_kit.html#/vonq?new=' + p.id + '" target="_blank" rel="noopener">Open in launch kit</a></div>';
+}
+
+/* ---------- svg helpers ---------- */
+function spark(data, w, h){
+  var max = Math.max.apply(null, data), min = 0; if (max === 0) max = 1;
+  var pts = [], i;
+  for (i = 0; i < data.length; i++) pts.push([2 + i * (w - 8) / (data.length - 1), h - 3 - (h - 8) * (data[i] - min) / (max - min)]);
+  var d = pts.map(function(q, j){ return (j ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join("");
+  var e = pts[pts.length - 1];
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="12-month trend, now ' + data[data.length - 1] + '"><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="3.5" fill="var(--pink)" stroke="var(--surface)" stroke-width="2"/></svg>';
+}
+function niceMax(m){ if (m <= 0) return 1; var e = Math.pow(10, Math.floor(Math.log10(m))), c = [1,2,2.5,5,10]; for (var i = 0; i < c.length; i++) if (c[i] * e >= m) return c[i] * e; return 10 * e; }
+function lineChart(host, vals, label){
+  /* size the drawing to the real container width so axis text stays ~11px on wide screens and in the narrow detail panel */
+  var W = Math.max(260, Math.round(host.clientWidth || 640)), H = 150, pl = 52, pr = 12, pt = 10, pb = 24, max = niceMax(Math.max.apply(null, vals));
+  function X(i){ return pl + i * (W - pl - pr) / 11; }
+  function Y(v){ return pt + (H - pt - pb) * (1 - v / max); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label + ' by month, latest ' + fmt(vals[11]) + '">';
+  [0, .5, 1].forEach(function(g){ var y = Y(max * g); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" font-family="var(--sans)" fill="var(--muted)">' + fmt(max * g) + '</text>'; });
+  [0, 5, 11].forEach(function(i){ s += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? "start" : i === 11 ? "end" : "middle") + '" font-size="11" font-family="var(--sans)" fill="var(--muted)">' + MONTHS[i] + '</text>'; });
+  var d = vals.map(function(v, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
+  s += '<path d="' + d + 'L' + X(11) + " " + Y(0) + 'L' + X(0) + " " + Y(0) + 'Z" fill="var(--accent)" opacity=".12"/>';
+  s += '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += '<circle cx="' + X(11) + '" cy="' + Y(vals[11]) + '" r="4" fill="var(--pink)" stroke="var(--surface)" stroke-width="2"/>';
+  s += '<line class="xh" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><circle class="xd" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>';
+  s += '<rect x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '" fill="transparent" class="hit"/></svg>';
+  host.innerHTML = s;
+  var svg = host.querySelector("svg"), hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh"), xd = svg.querySelector(".xd");
+  function move(e){
+    var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    var i = Math.max(0, Math.min(11, Math.round((px - pl) / ((W - pl - pr) / 11))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xd.setAttribute("cx", X(i)); xd.setAttribute("cy", Y(vals[i]));
+    xh.setAttribute("visibility", "visible"); xd.setAttribute("visibility", "visible");
+    showTip(MONTHS[i] + ": " + fmt(vals[i]) + " " + label.toLowerCase(), e.clientX, e.clientY);
+  }
+  hit.addEventListener("mousemove", move);
+  hit.addEventListener("mouseleave", function(){ xh.setAttribute("visibility", "hidden"); xd.setAttribute("visibility", "hidden"); hideTip(); });
+}
+function showTip(t, x, y){ var tip = el("tip"); tip.textContent = t; tip.style.opacity = 1; tip.style.left = Math.min(x + 14, window.innerWidth - 270) + "px"; tip.style.top = (y + 16) + "px"; }
+function hideTip(){ el("tip").style.opacity = 0; }
+
+/* ---------- portfolio view ---------- */
+function portfolioHTML(){
+  var ps = PARTNERS, tc = {1:0, 2:0, 3:0}, i;
+  ps.forEach(function(p){ tc[tier(p)]++; });
+  var custTot = [], useTot = [];
+  for (i = 0; i < 12; i++){ custTot.push(sum(ps.map(function(p){ return p.cust[i]; }))); useTot.push(sum(ps.map(function(p){ return p.usage[i]; }))); }
+  var fps = ps.filter(function(p){ return p.fp != null; }).map(function(p){ return p.fp; });
+  var med = median(fps);
+  var stuck = ps.filter(isStuck);
+  var delta = custTot[11] - custTot[8];
+  var seg = function(n, c){ return '<i style="flex:' + n + ';background:' + c + '" title="' + n + '"></i>'; };
+
+  var h = '<div class="grid kpis">';
+  h += '<section class="card kpi" aria-label="Partners by tier"><div class="mono-label">Partners by tier</div><div class="tiercount"><div><b>' + tc[1] + '</b><span>Tier 1</span></div><div><b>' + tc[2] + '</b><span>Tier 2</span></div><div><b>' + tc[3] + '</b><span>Tier 3</span></div></div><div class="segbar" aria-hidden="true">' + seg(tc[1], "var(--accent)") + seg(tc[2], "var(--ink)") + seg(tc[3], "var(--line)") + '</div><div class="cap">Tier 1 = most attention (joint plan, live training). Tier 3 = self-service kit. Tier set by a 5-question score.</div></section>';
+  h += '<section class="card kpi" aria-label="Customers using EQO"><div class="mono-label">Customers using EQO</div><div class="row"><div class="big">' + fmt(custTot[11]) + '</div>' + spark(custTot, 110, 40) + '</div><div class="cap">Partners\' customer companies that used EQO at least once in the last month, all partners added up. The main number. ' + (delta >= 0 ? "+" : "") + delta + ' in the last 3 months.</div></section>';
+  h += '<section class="card kpi" aria-label="Days until first paying use"><div class="mono-label">Days until first paying use</div><div class="big">' + (med == null ? "n/a" : med) + '</div><div class="cap">Typical wait from a partner going live to its first customer paying to use EQO (middle value across partners). Lower is better. Based on ' + fps.length + ' partners with paid usage; ' + (ps.filter(function(p){ return p.days != null && p.fp == null; }).length) + ' live partners have none yet</div></section>';
+  h += '<section class="card kpi" aria-label="Partners stuck"><div class="mono-label">Partners stuck</div><div class="big" style="color:var(--signal-ink)">' + stuck.length + '</div><div class="cap">Live for 60+ days but customers still barely use EQO. Your first to-do list. Partners: ' + stuck.map(function(p){ return '<button class="pn" data-open="' + p.id + '" style="font-size:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0">' + p.name.replace("Partner ", "") + '</button>'; }).join(", ") + '</div></section>';
+  h += '</div><section class="card" aria-labelledby="launch-status-title" style="margin-top:1rem"><h2 id="launch-status-title">Launch status and scoring</h2><div aria-live="polite">' + kitLaunchesHTML() + '</div></section>';
+
+  /* selection */
+  var selection = '<section class="card" aria-label="How we select the 20 partners"><h2>How we select the 20 partners</h2>' +
+    '<ol class="selection-path"><li><b>100+</b><span>HAPI partners to score</span></li>' +
+    '<li><b>~30</b><span>Highest scorers to check</span></li><li><b>20</b><span>Partners to select after checks</span></li></ol>' +
+    '<p><b>1. Score every partner</b><br>Give each criterion 1 (low), 2 (medium), or 3 (high). Add the five scores for a total out of 15.</p>' +
+    '<ul class="selection-list">' + CRIT.map(function(criterion){ return '<li>' + criterion.k + '</li>'; }).join("") + '</ul>' +
+    '<p><b>14/15</b> means four criteria scored 3 and one scored 2. This demo shows ' + ps.length + ' sample partners.</p>' +
+    '<p><b>2. Check the top ~30 with Partnerships</b></p><ul class="selection-list">' +
+    READINESS_CHECKS.map(function(check){ return '<li>' + check + '</li>'; }).join("") +
+    '</ul><p>Keep a reserve list.</p><button class="btn" type="button" data-selection>View partners by score</button></section>';
+
+  /* breaks */
+  var b = '<section class="card" aria-label="Why partners get stuck: three checks"><h2>Why partners get stuck: three checks</h2><div class="brk">';
+  LAYERS.forEach(function(L, li){
+    var r = ps.filter(function(p){ return p.flags[li] === "r"; }).length, a = ps.filter(function(p){ return p.flags[li] === "a"; }).length, g = ps.filter(function(p){ return p.flags[li] === "g"; }).length;
+    b += '<button class="nm" type="button" data-red="' + (li + 1) + '"><b>' + L.s + ": " + L.n + '</b><small>' + L.q + ' · ' + a + ' amber, ' + g + ' green</small></button>';
+    b += '<span class="segbar" aria-hidden="true"><i style="flex:' + r + ';background:var(--pink)"></i><i style="flex:' + a + ';background:var(--ink)"></i><i style="flex:' + g + ';background:var(--accent)"></i></span>';
+    var pf = (r === 1 ? ' partner failing' : ' partners failing');
+    b += '<span class="cnt" aria-label="' + r + pf + '">' + r + '<small style="font-size:.7rem;color:var(--muted)">' + pf + '</small></span>';
+  });
+  b += '</div><p class="rule">Each check has a different fix. Here the problem is rarely VONQ\'s setup; it is partners not telling customers, or customers not using it.</p></section>';
+
+  /* usage chart */
+  var u = '<section class="card chart" aria-label="Monthly usage"><h2>Monthly usage, all partners</h2><div class="ct"><span class="mono-label">AI-screened candidates</span><b>' + fmt(useTot[11]) + ' this month</b></div><div id="usageChart"></div><details class="tv"><summary>Table view</summary><table><tbody>' + MONTHS.map(function(m, i){ return '<tr><td>' + m + '</td><td>' + fmt(useTot[i]) + '</td></tr>'; }).join("") + '</tbody></table></details></section>';
+
+  h += '<div class="grid two" style="margin-top:1rem">' + selection + b + '</div><div style="margin-top:1rem">' + u + '</div>';
+  setTimeout(function(){ var hst = el("usageChart"); if (hst) lineChart(hst, useTot, "AI-screened candidates"); }, 0);
+  return h;
+}
+
+/* ---------- table view ---------- */
+function sortVal(p, k){
+  switch (k){
+    case "name": return p.name;
+    case "tier": return total(p);
+    case "score": return total(p);
+    case "urgency": return PROB[mainProblem(p)].rank * 10 + (tier(p) - 1);
+    case "next": return playbook(p).actions[0].a;
+  }
+  return 0;
+}
+function visible(){
+  var f = S.filt;
+  var list = PARTNERS.filter(function(p){
+    if (f.tier && String(tier(p)) !== f.tier) return false;
+    if (f.screen && (screenLive(p) ? "live" : "confirm") !== f.screen) return false;
+    if (f.prob && mainProblem(p) !== f.prob) return false;
+    return true;
+  });
+  var k = S.sort.key, d = S.sort.dir;
+  list.sort(function(a, b){ var x = sortVal(a, k), y = sortVal(b, k); if (x < y) return -1 * d; if (x > y) return 1 * d; return a.name < b.name ? -1 : 1; });
+  return list;
+}
+function tableHTML(){
+  var h = '<div class="filters" role="group" aria-label="Filters">';
+  h += '<label><span class="mono-label">Tier</span><select data-f="tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="1">' + TIERNAME[1] + '</option><option value="2">' + TIERNAME[2] + '</option><option value="3">' + TIERNAME[3] + '</option></select></label>';
+  h += '<label><span class="mono-label">EQO availability</span><select data-f="screen" aria-label="Filter by EQO availability"><option value="">Any availability</option><option value="live">Screen live in sample</option><option value="confirm">To confirm</option></select></label>';
+  h += '<label><span class="mono-label">Main problem</span><select data-f="prob" aria-label="Filter by main problem"><option value="">All problems</option>' + PROBKEYS.map(function(k){ return '<option value="' + k + '">' + PROB[k].label + '</option>'; }).join("") + '</select></label>';
+  h += '<button class="btn" type="button" data-reset="1">Reset filters</button></div>';
+  h += '<p class="tblnote">Each row: what is wrong, and the next step. Click a partner for the full plan.</p>';
+  var cols = [["name","Partner",""],["tier","Tier",""],["score","Score",""],["urgency","Main problem",""],["next","Next step","col-next"]];
+  h += '<div class="tablewrap"><table><thead><tr>';
+  cols.forEach(function(c){
+    var on = S.sort.key === c[0];
+    h += '<th scope="col" class="' + c[2] + '" aria-sort="' + (on ? (S.sort.dir === 1 ? "ascending" : "descending") : "none") + '"><button type="button" data-sort="' + c[0] + '">' + c[1] + ' <span class="arr">' + (on ? (S.sort.dir === 1 ? "▲" : "▼") : "") + '</span></button></th>';
+  });
+  h += '</tr></thead><tbody>';
+  var list = visible();
+  list.forEach(function(p){
+    var key = mainProblem(p), pr = PROB[key], a = playbook(p).actions[0];
+    h += '<tr data-row="' + p.id + '"' + (S.sel === p.id ? ' class="sel"' : "") + '>';
+    h += '<td><button class="pn" type="button" data-open="' + p.id + '" aria-label="Open plan for ' + p.name + '">' + p.name + '</button><small>' + p.type + ' · ' + p.region + '</small></td>';
+    h += '<td>' + badge(tier(p)) + '</td>';
+    h += '<td><b>' + total(p) + '/15</b>' + (p.days != null ? '<small>' + p.days + ' days technically live</small>' : '<small>Not technically live yet</small>') + '<small class="kit-row-status">' + kitLaunchStatus(kitActivity[p.id]) + '</small></td>';
+    h += '<td><span class="pchip ' + pr.cls + '">' + pr.label + '</span><small class="ev">' + evidence(p, key) + '</small></td>';
+    h += '<td class="col-next nextcell">' + a.a + '<small>Owner: ' + a.o + ' · ' + a.w + '</small></td></tr>';
+  });
+  if (!list.length) h += '<tr><td colspan="5" class="empty">No partners match these filters.</td></tr>';
+  h += '</tbody></table></div><p class="note">' + list.length + ' of ' + PARTNERS.length + ' partners shown.</p>';
+  return h;
+}
+
+/* ---------- detail ---------- */
+function detailHTML(p){
+  var t = tier(p), tot = total(p), h = '', key = mainProblem(p), pb = playbook(p), i;
+  var pr = PROB[key];
+  /* 1 header */
+  h += '<div class="dh"><div><h2 id="dName">' + p.name + '</h2><p>' + p.type + " · " + p.region + " · " + p.seg + '</p></div><button class="xbtn" type="button" id="dClose" aria-label="Close detail">&times;</button></div>';
+  h += '<div class="dmeta">' + badge(t) + '<span>Selection score <b>' + tot + '/15</b></span><span>' + (p.days == null ? "<b>Not technically live yet</b>" : "<b>" + p.days + " days</b> technically live") + '</span><span>Launch status <b>' + kitLaunchStatus(kitActivity[p.id]) + '</b></span></div>';
+  /* 2 problem */
+  h += '<div class="sec"><h3>What\'s the problem?</h3><span class="pchip big ' + pr.cls + '">' + pr.label + '</span><p class="evid">' + evidence(p, key) + '</p>';
+  h += '<div class="hct">Health check</div><ul class="hc" aria-label="Health check">';
+  for (i = 0; i < 3; i++) h += '<li><span>' + HCNAMES[i] + '</span><span class="hw ' + p.flags[i] + '">' + FLAGTXT[p.flags[i]] + '</span></li>';
+  h += '</ul></div>';
+  h += kitActivityHTML(p);
+  /* 3 actions */
+  h += '<div class="sec"><h3>What we do</h3><ol class="acts">';
+  pb.actions.forEach(function(x, xi){
+    h += '<li><span class="num" aria-hidden="true">' + (xi + 1) + '</span><div><b>' + x.a + '</b><div class="meta"><span><b>Owner:</b> ' + x.o + '</span><span><b>When:</b> ' + x.w + '</span><span><b>Asset:</b> ' + x.s + '</span></div></div></li>';
+  });
+  h += '</ol><button class="btn kit-launch" type="button" data-launch-kit="' + p.id + '">Create launch kit</button></div>';
+  /* 4 success */
+  h += '<div class="sec"><h3>How we\'ll know it worked</h3><div class="target">' + pb.target + '</div><div class="charts"><div class="chart"><div class="ct"><span>Active customers, last 12 months</span><b>' + p.cust[11] + '</b></div><div id="cChart"></div></div><div class="chart"><div class="ct"><span>Candidates screened per month</span><b>' + fmt(p.usage[11]) + '</b></div><div id="uChart"></div></div></div></div>';
+  /* 5 why this tier */
+  h += '<div class="sec"><h3>1. Score the partner</h3><p class="note" style="margin:0 0 .7rem">Rate each criterion from 1 (low) to 3 (high). 13-15 = Tier 1, 9-12 = Tier 2, 5-8 = Tier 3.</p>';
+  CRIT.forEach(function(c, ci){
+    var effective = scoreAt(p, ci);
+    h += '<div class="score"><span class="nm" id="sc' + ci + '">' + c.k + '</span><div class="seg3" role="radiogroup" aria-labelledby="sc' + ci + '">';
+    for (var v = 1; v <= 3; v++) h += '<label><input type="radio" name="s' + ci + '" value="' + v + '" data-score="' + ci + '"' + (p.scores[ci] === v ? " checked" : "") + '><span>' + v + '</span></label>';
+    h += '</div><span class="desc">' + c.d[p.scores[ci] - 1] +
+      (effective > p.scores[ci] ? ' · Launch Kit activity brings this criterion to <b>' + effective + '/3</b>.' : '') + '</span></div>';
+  });
+  h += '<div class="totalbox"><div class="tot" aria-live="polite">' + tot + '<small>/15</small></div><div>' + badge(t, true) + '<div class="note" style="margin:.2rem 0 0">Tier of record: ' + TIERNAME[p.record] + '</div></div><button class="btn" type="button" id="dReset" style="margin-left:auto">Reset scores</button></div>';
+  h += '<div class="gauge" aria-hidden="true">';
+  for (var n = 5; n <= 15; n++){ h += '<i class="' + (n === tot ? "cur" : (n < tot ? "on" : "")) + '"></i>'; }
+  h += '</div><div class="gl"><span>5</span><span>Tier 3: 5-8</span><span>Tier 2: 9-12</span><span>Tier 1: 13-15</span><span>15</span></div>';
+  if (t !== p.record) h += '<p class="note"><b>' + (t < p.record ? "Would move up" : "Would move down") + '</b> at the next re-tier if these scores held' + (t < p.record ? " (rule: up after two quarters of a higher score)" : " (rule: down only after a quarter of no response, with a warning first)") + '.</p>';
+  h += '</div>';
+  h += '<div class="sec"><h3>2. Check readiness with Partnerships</h3>' +
+    (screenLive(p) ? '<p>Screen is live in this sample. Confirm that the partner can put the offer in front of customers.</p>' : '') +
+    '<ul class="hc">' + READINESS_CHECKS.map(function(check){
+      return '<li><span>' + check + '</span><b>To confirm</b></li>';
+    }).join("") + '</ul></div>';
+  /* 6 more detail */
+  function li(name, val, unit, pct){ return '<div class="li"><span>' + name + '</span><span class="v">' + (val == null ? "n/a" : val + unit) + '</span>' + (pct && val != null ? '<div class="bar"><i style="width:' + val + '%"></i></div>' : "") + '</div>'; }
+  h += '<div class="sec"><details class="more"' + (S.moreOpen ? " open" : "") + '><summary>More detail</summary>';
+  h += '<div class="sub2">Leading indicators</div>' + li("Days from go-live to first paid usage", p.fp, " days", false) + li("Customers who saw the in-app announcement", p.seen, "%", true) + li("Partner sales/CS trained", p.trained, "%", true) + li("Module attach rate", p.attach, "%", true) + li("Customers with repeat usage at 90 days", p.repeat, "%", true);
+  h += '<div class="sub2">EQO modules live (' + p.mods.length + ' of 6)</div><div class="chips">' + MODS.map(function(m, mi){ return '<span class="chip' + (p.mods.indexOf(mi) >= 0 ? " on" : "") + '">' + m + (p.mods.indexOf(mi) >= 0 ? "" : " (not live)") + '</span>'; }).join("") + '</div>';
+  h += '</details></div>';
+  return h;
+}
+function renderDetail(focusSel){
+  var p = byId(S.sel), d = el("detail");
+  if (!p){ d.hidden = true; el("layout").classList.remove("has-detail"); return; }
+  d.hidden = false; el("layout").classList.add("has-detail");
+  var top = d.scrollTop, mo = d.querySelector("details.more"); if (mo) S.moreOpen = mo.open;
+  d.innerHTML = detailHTML(p);
+  d.scrollTop = top;
+  lineChart(el("cChart"), p.cust, "Active customers");
+  lineChart(el("uChart"), p.usage, "AI-screened candidates");
+  if (focusSel){ var f = d.querySelector(focusSel); if (f) f.focus(); }
+}
+
+/* ---------- main render ---------- */
+function renderMain(){
+  var m = el("main");
+  m.innerHTML = S.view === "portfolio" ? portfolioHTML() : tableHTML();
+  if (S.view === "partners"){
+    var f = S.filt, sels = m.querySelectorAll("select[data-f]");
+    for (var i = 0; i < sels.length; i++) sels[i].value = f[sels[i].getAttribute("data-f")];
+  }
+  document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", String(t.getAttribute("data-view") === S.view)); });
+}
+function setView(v){ S.view = v; renderMain(); }
+function openDetail(id, row){ S.sel = id; renderDetail(); if (S.view === "partners") renderMain(); var d = el("detail"); d.scrollTop = 0; d.focus({preventScroll:true}); S.lastRow = id; }
+function closeDetail(){
+  var id = S.sel; S.sel = null; renderDetail(); if (S.view === "partners") renderMain();
+  var b = id && document.querySelector('[data-open="' + id + '"]'); if (b) b.focus();
+}
+
+/* ---------- re-tier dialog ---------- */
+function openRetier(){
+  var dlg = el("retier"), moves = PARTNERS.filter(function(p){ return tier(p) !== p.record; });
+  var h = '<h2 id="rtTitle">Quarterly re-tier</h2><p class="note" style="margin-top:0">If current scores held, these partners would change tier. Up needs a higher score for two quarters; down only after a quarter of no response, with a warning first.</p>';
+  if (moves.length){
+    h += '<ul class="mv" role="list"><li class="mono-label" style="display:contents"><span>Partner</span><span>Move</span><span>Score</span></li>';
+    moves.forEach(function(p){ var up = tier(p) < p.record; h += '<li><span><b>' + p.name + '</b> <small style="color:var(--muted)">' + p.type + " · " + p.region + '</small></span><span class="arrow ' + (up ? "up" : "down") + '">' + (up ? "▲ " : "▼ ") + "Tier " + p.record + " → Tier " + tier(p) + '</span><span class="mono">' + total(p) + '/15</span></li>'; });
+    h += '</ul>';
+  } else h += '<p>No partner would change tier.</p>';
+  h += '<p class="note">' + (PARTNERS.length - moves.length) + ' of ' + PARTNERS.length + ' partners stay in their current tier.</p><div class="dfoot"><button class="btn" type="button" id="rtClose">Close</button>' + (moves.length ? '<button class="btn primary" type="button" id="rtApply">Apply as new tiers of record</button>' : "") + '</div>';
+  dlg.innerHTML = h;
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+
+/* ---------- theme / presenter ---------- */
+function effectiveDark(){
+  return document.documentElement.dataset.theme === "dark";
+}
+function updateThemeBtn(){
+  var dark = effectiveDark(), button = el("btnTheme");
+  button.textContent = dark ? "Light theme" : "Dark theme";
+  button.setAttribute("aria-pressed", String(dark));
+}
+function toggleTheme(){ var next = effectiveDark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); try { localStorage.setItem("pat-theme", next); } catch (e) {} updateThemeBtn(); }
+function togglePresenter(){ var on = !document.body.classList.contains("presenter"); document.body.classList.toggle("presenter", on); el("btnPresenter").setAttribute("aria-pressed", String(on)); try { localStorage.setItem("pat-presenter", on ? "1" : "0"); } catch (e) {} }
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  var launch = t.closest("[data-launch-kit]");
+  if (launch){ window.open("../gtm_app/partner_launch_kit.html#/vonq?new=" + launch.getAttribute("data-launch-kit"), "_blank", "noopener"); return; }
+  var o = t.closest("[data-open]"); if (o){ if (S.view === "portfolio"){ openDetail(o.getAttribute("data-open")); } else openDetail(o.getAttribute("data-open")); return; }
+  var row = t.closest("tr[data-row]"); if (row){ openDetail(row.getAttribute("data-row")); return; }
+  var tab = t.closest(".tab"); if (tab){ setView(tab.getAttribute("data-view")); return; }
+  var so = t.closest("[data-sort]"); if (so){ var k = so.getAttribute("data-sort"); if (S.sort.key === k) S.sort.dir *= -1; else { S.sort.key = k; S.sort.dir = (k === "name" || k === "urgency" || k === "next") ? 1 : -1; } renderMain(); var nb = document.querySelector('[data-sort="' + k + '"]'); if (nb) nb.focus(); return; }
+  if (t.closest("[data-selection]")){ S.filt = {tier:"", screen:"", prob:""}; S.sort = {key:"score", dir:-1}; setView("partners"); return; }
+  var rd = t.closest("[data-red]"); if (rd){ S.filt = {tier:"", screen:"", prob:CHECKMAP[rd.getAttribute("data-red")] || ""}; setView("partners"); return; }
+  if (t.closest("[data-reset]")){ S.filt = {tier:"", screen:"", prob:""}; renderMain(); return; }
+  if (t.closest("#dClose")){ closeDetail(); return; }
+  if (t.closest("#dReset")){ var p = byId(S.sel); p.scores = p.baseScores.slice(); renderDetail(); renderMain(); return; }
+  if (t.closest("#btnRetier")){ openRetier(); return; }
+  if (t.closest("#rtClose")){ el("retier").close(); return; }
+  if (t.closest("#rtApply")){ PARTNERS.forEach(function(p){ p.record = tier(p); }); el("retier").close(); renderMain(); if (S.sel) renderDetail(); return; }
+  if (t.closest("#btnTheme")){ toggleTheme(); return; }
+  if (t.closest("#btnPresenter")){ togglePresenter(); return; }
+});
+document.addEventListener("change", function(e){
+  var t = e.target;
+  if (t.matches("select[data-f]")){ S.filt[t.getAttribute("data-f")] = t.value; renderMain(); var again = document.querySelector('select[data-f="' + t.getAttribute("data-f") + '"]'); if (again) again.focus(); return; }
+  if (t.matches("input[data-score]")){
+    var ci = Number(t.getAttribute("data-score")), p = byId(S.sel); p.scores[ci] = Number(t.value);
+    renderDetail('input[name="s' + ci + '"]:checked'); renderMain();
+  }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && S.sel && !el("retier").open){ closeDetail(); }
+  if (e.key === "Enter" && e.target.matches && e.target.matches("tr[data-row]")){ openDetail(e.target.getAttribute("data-row")); }
+});
+document.addEventListener("mouseover", function(e){ var t = e.target.closest && e.target.closest("[data-tip]"); if (t) showTip(t.getAttribute("data-tip"), e.clientX, e.clientY); });
+document.addEventListener("mouseout", function(e){ var t = e.target.closest && e.target.closest("[data-tip]"); if (t) hideTip(); });
+
+/* ---------- init ---------- */
+try { var th = localStorage.getItem("pat-theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); if (localStorage.getItem("pat-presenter") === "1") togglePresenter(); } catch (e) {}
+updateThemeBtn();
+readKitActivity();
+if (typeof BroadcastChannel === "function"){
+  try {
+    var kitChannel = new BroadcastChannel("plk");
+    kitChannel.onmessage = function(e){ if (e.data && e.data.type === "plk_update") readKitActivity(); };
+  } catch (e) {}
+}
+window.addEventListener("storage", function(e){ if (e.key === "plk_events" || e.key === null) readKitActivity(); });
+renderMain();
+window.__PAT = {partners: PARTNERS, tierOf: tierOf, visible: visible, S: S};
+})();
+</script>
+</body>
+</html>

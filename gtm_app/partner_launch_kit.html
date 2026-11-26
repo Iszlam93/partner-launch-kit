@@ -1,0 +1,3046 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner Launch Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FBF8FC; --surface:#FFFFFF; --surface2:#F4EEF6; --ink:#25152E; --muted:#6E5F78; --line:#E8DFEB;
+  --accent:#2E8F8A; --accent-ink:#FFFFFF; --focus:#2E8F8A; --pink:#EA4B7E;
+  --warn:#795000; --bad:#B42318; --shadow:none;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1A0F21; --surface:#25152E; --surface2:#2F1E3A; --ink:#F6EEF8; --muted:#C9B9D1; --line:#4A3556;
+  --accent:#5BC2BC; --accent-ink:#1A0F21; --focus:#5BC2BC; --pink:#EA4B7E;
+  --warn:#F6C26B; --bad:#FF9E95; --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--sans)}
+body.presenter{font-size:1.25rem}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea{width:100%;min-height:5rem;resize:vertical;padding:.5rem .6rem;background:var(--surface);border:1px solid var(--line);border-radius:.45rem}
+a{color:var(--accent-link,var(--accent));overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button,a.action{min-height:40px}
+button,.action{display:inline-flex;align-items:center;justify-content:center;padding:.45rem .8rem;border:1px solid var(--line);border-radius:.55rem;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none}
+button:hover,.action:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed="true"],button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+button.text{padding:.25rem .4rem;text-align:left;justify-content:flex-start}
+input:not([type=checkbox]),select{min-height:42px;background:var(--surface);border:1px solid var(--line);border-radius:.45rem;padding:.35rem .55rem;width:100%;min-width:0}
+input[type=color]{padding:.2rem;width:3.5rem}
+input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--accent);flex:none}
+label{display:grid;gap:.25rem;min-width:0;font-weight:600}
+label.check{display:flex;gap:.55rem;align-items:center;min-height:40px}
+label small{font-weight:400}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.16;letter-spacing:-.025em}
+h1{font-size:clamp(1.45rem,4vw,2.3rem)}
+h2{font-size:1.35em}
+h3{font-size:1.08em}
+h4{font-size:1em}
+p+p{margin-top:.55rem}
+.wrap{max-width:1400px;margin:auto;padding:1rem clamp(.75rem,3vw,2rem)}
+.top,.tools,.brand,.title-row,.kit-link{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.top,.title-row{justify-content:space-between}
+.top{padding:.6rem 0 1rem;border-bottom:1px solid var(--line)}
+.brand{flex-wrap:nowrap}
+.mark{width:2.7rem;flex:none}
+.sub,.muted,small,footer{color:var(--muted)}
+.sub{overflow-wrap:anywhere}
+small,.sub{font-size:.88em}
+.mono,.tag,.eyebrow{font-family:var(--mono)}
+.eyebrow{font-size:.72em;font-weight:600;color:var(--muted);letter-spacing:.09em;text-transform:uppercase}
+.tag{display:inline-block;font-size:.74em;background:var(--surface2);color:var(--ink);border-radius:.4rem;padding:.15rem .4rem}
+.warn{color:var(--warn)}
+.bad{color:var(--bad)}
+.note{padding:.7rem .85rem;border-left:3px solid var(--ink);border-radius:.3rem;background:var(--surface2)}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;min-width:0}
+.compact{gap:.65rem}
+main{margin-top:1rem}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.75rem,2vw,1.15rem);box-shadow:var(--shadow)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:.55rem}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);font-size:.87em}
+tr:last-child td,tr:last-child th[scope=row]{border-bottom:0}
+.partners{min-width:54rem}
+.partners tbody tr{cursor:pointer}
+.partners tbody tr:hover,.partners tr.selected{background:var(--surface2)}
+.events{min-width:34rem}
+.track{height:.5rem;background:var(--surface2);border-radius:1rem;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent)}
+.track i.simulated{background:repeating-linear-gradient(135deg,var(--accent) 0 4px,var(--surface2) 4px 8px)}
+.stats{list-style:none;padding:0;margin:0;display:grid;gap:.55rem}
+.stats li>div:first-child{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}
+.channel-chart{width:100%;height:1rem;display:block;border-radius:.25rem}
+.channel-list{margin:.2rem 0;padding-left:1.2em;columns:2}
+.kit-link>code{flex:1 1 12rem}
+.code{overflow-wrap:anywhere;word-break:break-word;font: .79em/1.55 var(--mono)}
+.partner-grid{display:grid;grid-template-columns:minmax(17rem,1fr) minmax(0,2.5fr);align-items:start;gap:1rem}
+.scroll-mark{scroll-margin-top:1rem}
+.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);padding:.8rem;border-radius:.55rem}
+.proof-notes{display:grid;gap:.3rem;font-size:.88em}
+.product-sheet{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:.35rem;padding:1rem;overflow-wrap:anywhere}
+.product-sheet img,.landing-logo{max-width:min(160px,100%);max-height:64px;object-fit:contain}
+.banner-preview{display:block;max-width:100%;height:auto;border-radius:.5rem}
+.banner-size{display:grid;gap:.4rem;justify-items:start}
+.link-box{margin:.25rem 0 0;padding:.55rem .7rem;background:var(--bg);border-radius:.45rem;min-width:0}
+.link-box p{margin:.2rem 0}
+details>summary{cursor:pointer;min-height:40px}
+.checklist label{align-items:flex-start}
+.checklist label small{display:block}
+.landing{max-width:50rem}
+.landing table{table-layout:fixed;overflow-wrap:anywhere}
+.landing th{width:40%}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.45rem;margin:1.5rem 0 0;padding:1rem 0;border-top:1px solid var(--line);font-size:.85em}
+dialog{width:min(32rem,calc(100% - 2rem));border:1px solid var(--line);border-radius:.8rem;padding:1.15rem;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:#16161899}
+#asset-preview-dialog{width:min(45rem,calc(100% - 1.4rem));max-height:calc(100dvh - 1.4rem);overflow:auto}
+#asset-preview-dialog .title-row{align-items:flex-start}
+.branded-copy{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:.75rem;background:var(--surface);overflow:hidden;overflow-wrap:anywhere}
+.copy-identity{display:flex;align-items:center;gap:.7rem;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+.copy-identity>div{min-width:0}
+.identity-logo{width:3rem;height:3rem;object-fit:contain;background:white;border:1px solid #e1e1e5;border-radius:.55rem;flex:none;padding:.18rem}
+.identity-initials{display:grid;place-items:center;width:3rem;height:3rem;border-radius:.55rem;flex:none;background:var(--accent);color:var(--accent-ink);font:700 .9em var(--mono)}
+.copy-subject{padding:.65rem 1rem;border-bottom:1px solid var(--line);font-weight:700}
+.copy-subject span{display:block;color:var(--muted);font-size:.76em;font-weight:600}
+.copy-body{padding:1rem;white-space:pre-wrap}
+.preview-cta{display:inline-flex;align-items:center;min-height:40px;background:var(--accent);color:var(--accent-ink);padding:.3rem .7rem;border-radius:.45rem;font-weight:600}
+.branded-copy.vq-email{border-top:1px solid #E1E1E5;border-color:#E1E1E5;background:#fff;color:#18181B}
+.vq-email .copy-subject{border-bottom:1px solid #E1E1E5;color:#25152E}.vq-email .copy-subject span{color:#6B5B73}
+.vq-email a:not(.preview-cta){color:#0B6E69}
+.vq-head{display:flex;align-items:center;padding:1rem 1rem .75rem;background:#fff;color:#25152E}
+.vq-name{font-size:1.25rem;font-weight:800}
+.vq-hero svg,.vq-hero img{display:block;width:100%;height:auto;border-radius:0}
+.vq-pill{display:inline-flex;align-items:center;min-height:2.5rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.25rem .75rem;background:#fff;border-radius:.5rem;color:#25152E;font-weight:800}
+.vq-logo{max-height:2.75rem;max-width:14rem;object-fit:contain}
+.vq-powered{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;white-space:nowrap}
+.vq-mark{display:inline-block;padding:.18rem .6rem;background:#EA4B7E;color:#fff;font-weight:900;letter-spacing:.06em;font-size:.82rem;border-radius:.45rem}
+.vq-foot{padding:.75rem 1rem;background:#EBD9EC;color:#25152E;text-align:center;font-size:.85rem}
+.vq-email .preview-cta{background:#023535;color:#fff;border-radius:999px;padding:.45rem 1.3rem;font-weight:700}
+.li-media svg,.li-media img{display:block;width:100%;height:auto;border-radius:0}
+.ty{max-width:52rem;margin:0 auto;text-align:center;display:grid;gap:1rem;justify-items:center;padding:1rem 0 2rem}
+.ty-check{width:3.5rem;height:3.5rem;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:800;background:#3CA8A2;color:#fff}
+.ty h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
+.ty-lead{margin:0;font-size:1.1rem;max-width:34rem}
+.ty-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;width:100%;text-align:left;margin-top:.5rem}
+.ty-card{display:grid;gap:.35rem;padding:1.25rem;border:2px solid var(--line,#ddd);border-radius:1rem;background:var(--card,transparent);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.ty-card:hover{border-color:#3CA8A2;transform:translateY(-2px)}
+.ty-card.is-waiting{opacity:.7}
+.ty-icon{font-size:1.8rem}.ty-card strong{font-size:1.1rem}.ty-card small{opacity:.8}
+.ty-go{margin-top:.4rem;font-weight:700;color:#3CA8A2}
+.ty-help{width:100%;padding:1.25rem;border-radius:1rem;background:rgba(60,168,162,.12);display:grid;gap:.5rem;justify-items:center}
+.ty-help p{margin:0;max-width:34rem}
+.ty-help .tools{justify-content:center}
+.ty-primary{background:#EA4B7E!important;color:#fff!important;border-color:#EA4B7E!important}
+.ty-files{width:100%;text-align:left}
+.help-line{margin:.25rem 0 0;font-size:.9rem;opacity:.85}
+.li-post{max-width:34rem;background:#fff;color:#191919;border:1px solid #DCDCDC;border-radius:.6rem;overflow:hidden;font-family:-apple-system,system-ui,'Segoe UI',Roboto,Arial,sans-serif;font-size:.9rem}
+.li-head{display:flex;align-items:flex-start;gap:.6rem;padding:.75rem .9rem .4rem}
+.li-head div{display:flex;flex-direction:column;min-width:0;flex:1}.li-head strong{font-size:.92rem}.li-head small{color:#666;font-size:.75rem;line-height:1.3}
+.li-avatar{width:3rem;height:3rem;flex:none;border-radius:.25rem;object-fit:contain;background:#fff;border:1px solid #eee;display:grid;place-items:center;font-weight:800}
+.li-follow{color:#0A66C2;font-weight:700;font-size:.85rem;white-space:nowrap}
+.li-text{padding:0 .9rem .7rem;white-space:pre-wrap;line-height:1.45}.li-text a{color:#0A66C2;font-weight:600}
+.li-post .preview-cta{background:transparent;padding:0;color:#0A66C2;font-weight:600}
+.li-counts{display:flex;justify-content:space-between;padding:.45rem .9rem;color:#666;font-size:.75rem;border-bottom:1px solid #E8E8E8}
+.li-actions{display:flex;justify-content:space-around;padding:.35rem .5rem;color:#5E5E5E;font-weight:600;font-size:.8rem}
+.linked-preview .preview-cta{background:transparent;padding:0;color:var(--accent-link);font-weight:400}
+.toast{position:fixed;z-index:5;bottom:1rem;right:1rem;max-width:calc(100% - 2rem);padding:.65rem .85rem;border-radius:.55rem;color:var(--bg);background:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.wrap{max-width:1220px;padding-inline:clamp(.8rem,4vw,2.5rem)}
+.top{gap:.75rem;padding:.4rem 0 1rem}
+.brand>div{min-width:0}
+.mark{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.65rem;background:var(--ink);color:var(--bg);font:700 .82rem var(--mono)}
+h1{font-size:1.2em;font-weight:750}
+.top .sub{font-size:.78em;margin-top:.15rem}
+.top button{font-size:.83em}
+main{margin-top:clamp(1rem,3vw,2rem)}
+.card{border-radius:1rem;padding:clamp(.9rem,2.6vw,1.5rem)}
+h2{font-weight:750}
+.page-intro h2{font-size:clamp(1.7rem,5vw,2.55rem);letter-spacing:-.052em}
+.page-intro .sub{max-width:65ch}
+.page-intro{gap:.35rem}
+.workspace-nav,.asset-nav{display:flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;background:var(--surface2);border:1px solid var(--line);border-radius:.75rem}
+.workspace-nav{width:fit-content;max-width:100%}
+.workspace-nav button,.asset-nav button{justify-content:flex-start;background:transparent;border-color:transparent;color:var(--muted);font-size:.88em}
+.workspace-nav button:hover,.asset-nav button:hover{background:var(--surface);color:var(--ink)}
+.workspace-nav button[aria-pressed=true],.asset-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:1rem}
+.setup-card{border-top:3px solid var(--ink)}
+.asset-picker{border:0;padding:0;margin:0;min-width:0}
+.asset-picker legend{font-weight:700;padding:0;margin-bottom:.35rem}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.pick-card{min-width:0;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);padding:.35rem .55rem}
+.pick-card:has(:checked){border-color:var(--ink);background:var(--surface2)}
+.pick-heading{display:flex;align-items:flex-start;gap:.35rem}
+.pick-heading label{flex:none;min-width:40px;align-items:center;justify-content:center}
+.pick-heading button{border:0;background:transparent;padding:.35rem 0;text-align:left;justify-content:flex-start;text-decoration:underline;text-underline-offset:.18em;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.pick-heading button:hover{color:var(--muted)}
+.pick-card small{display:block;overflow-wrap:anywhere}
+.pick-card small{margin-top:.15rem}
+.pick-card>a{display:inline-flex;align-items:center;min-height:40px;font-size:.75em}
+.preset-controls button{font-size:.82em}
+.preset-controls button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:450px){.pick-grid{grid-template-columns:minmax(0,1fr)}}
+.guide{padding:0;margin:0;list-style:none;display:grid;gap:.8rem}
+.guide li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;align-items:start}
+.guide .number{display:grid;place-items:center;min-width:1.7rem;height:1.7rem;border-radius:50%;background:var(--surface2);border:1px solid var(--line);font:600 .75em var(--mono)}
+.guide small{display:block;margin-top:.15rem}
+#setup-status{width:fit-content}
+#partner-link:focus{outline-offset:5px}
+.link-address,.disclosure{border-top:1px solid var(--line);padding-top:.35rem}
+.link-address summary,.disclosure summary{font-weight:600;font-size:.88em;line-height:2.4}
+.link-address .code{padding:.6rem;background:var(--surface2);border-radius:.5rem}
+.action.primary,.neutral-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.action.primary:hover,.neutral-primary:hover{opacity:.88}
+.kit-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:0}
+.kit-metrics div{padding:.65rem;background:var(--surface2);border:1px solid var(--line);border-radius:.65rem}
+.kit-metrics dt{font-size:.8em;color:var(--muted)}
+.kit-metrics dd{margin:.15rem 0 0;font:600 1.45em var(--mono)}
+.section-heading{display:flex;gap:.6rem;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.section-heading .sub{margin-top:.2rem}
+.link-box{border:1px solid var(--line);background:var(--surface2)}
+.link-box .asset-link{min-height:40px}
+.link-box details>summary{font-weight:600;font-size:.85em;line-height:2.5}
+.partner-grid{grid-template-columns:minmax(0,1fr)}
+.intake-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:1rem}
+.intake-layout form{gap:1rem}
+.intake-group{border:0;margin:0;padding:0;min-width:0}
+.intake-group+fieldset{border-top:1px solid var(--line);padding-top:.6rem}
+.intake-group legend{font-weight:700;margin-bottom:.55rem;padding:0}
+.intake-example{position:sticky;top:.8rem}
+.intake-layout textarea{min-height:4rem}
+@media(max-width:810px){.intake-layout{grid-template-columns:minmax(0,1fr)}.intake-example{position:static}}
+.brand-tools{display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:.55rem;align-items:end}
+.partner-grid>aside label{font-size:.9em}
+.partner-grid>aside #logo{font-size:.81em}
+.asset-selection{min-width:0}
+.asset-nav{position:sticky;top:.5rem;z-index:1}
+.asset-nav button{padding-inline:.65rem}
+.asset .preview{padding:clamp(.85rem,3vw,1.35rem);border:1px solid var(--line)}
+.asset .tag{border:1px solid var(--line)}
+.banner-block+.banner-block{border-top:1px solid var(--line);padding-top:.8rem}
+@media(max-width:810px){.setup-grid,.partner-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.kit-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-nav{position:static}}
+
+
+/* Partner flow: progress bar, picks, editors, Notion-style pages */
+.progress{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.progress li{border-top:4px solid var(--line);padding-top:.35rem;min-width:0}
+.progress li.done{border-color:var(--accent)}
+.progress li.here{border-color:var(--ink)}
+.progress button,.progress .step-static{display:flex;align-items:center;justify-content:flex-start;gap:.45rem;width:100%;min-height:40px;padding:.2rem .1rem;border:0;background:transparent;font-weight:600;text-align:left;color:var(--muted);font-size:.92em;line-height:1.2}
+.progress li.here button,.progress li.here .step-static{color:var(--ink)}
+.progress b{display:grid;place-items:center;flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--surface2);border:1px solid var(--line);font:600 .78em var(--mono)}
+.progress li.done b{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.progress li.here b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:520px){.progress{gap:.25rem}.progress button,.progress .step-static{flex-direction:column;align-items:flex-start;font-size:.76em;gap:.25rem}}
+.partner-intro .eyebrow a{text-transform:none;letter-spacing:0}
+.saved-banner{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;padding:.75rem 1rem;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:.7rem;background:var(--surface2)}
+.saved-banner>div:nth-child(2){flex:1 1 12rem;min-width:0}
+.saved-banner small{display:block}
+.ok-dot{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;flex:none}
+.pick-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.pick-tile{display:grid;gap:.45rem;align-content:start;border:1px solid var(--line);border-radius:.8rem;padding:.8rem;background:var(--surface);min-width:0}
+.pick-tile:has(:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pick-tile .art{width:100%;max-width:8rem;height:auto;color:var(--accent)}
+.pick-tile>a{font-size:.8em}
+.pick-tile .tag{width:fit-content}
+@media(max-width:520px){.pick-big{grid-template-columns:minmax(0,1fr)}}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media(max-width:810px){.editor{grid-template-columns:minmax(0,1fr)}}
+.editor textarea{min-height:12rem;font-size:.92em}
+.date-pick{max-width:14rem}
+.approve-bar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;position:sticky;bottom:.5rem;z-index:1}
+.asset-nav{width:fit-content;max-width:100%}
+.notion{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:clamp(.9rem,3vw,2rem);min-width:0;overflow-wrap:anywhere}
+.notion-crumb{font-size:.78em;color:var(--muted);margin-bottom:.7rem}
+.notion-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.notion-icon{flex:none;width:2.2rem;height:2.2rem;border-radius:.45rem;background:var(--accent);box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 9px var(--accent)}
+.notion-title{font-size:clamp(1.3rem,4.5vw,2.1rem);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:0}
+.notion-card .notion-title{font-size:1.25rem}
+.notion-props{display:grid;grid-template-columns:minmax(5.5rem,9rem) minmax(0,1fr);gap:.35rem .8rem;margin:0 0 1rem;padding:.7rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.92em}
+.notion-card .notion-props{margin-bottom:0;border-bottom:0}
+.notion-props dt{color:var(--muted)}
+.notion-props dd{margin:0;min-width:0}
+.notion h2{font-size:1.3em;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:1px solid var(--line)}
+.notion h3{font-size:1em;margin:1rem 0 .3rem;color:var(--muted)}
+.notion p,.notion ul{margin:.4rem 0}
+.notion .tools{margin-top:.7rem}
+.notion-text p+p{margin-top:.8rem}
+.notion-image{margin:.5rem 0}
+.notion-image img,.notion-image svg{display:block;width:100%;height:auto;border-radius:.4rem;border:1px solid var(--line)}
+.notion .todo{display:flex;gap:.55rem;align-items:flex-start;padding:.2rem 0}
+.notion .todo input{margin-top:.3rem}
+.notion .mention{display:inline-block;background:var(--surface2);border-radius:.3rem;padding:0 .35rem;color:var(--muted);font-size:.88em;white-space:nowrap}
+.swatch{display:inline-block;width:.9rem;height:.9rem;border-radius:.2rem;border:1px solid var(--line);vertical-align:-.1rem}
+.notion-logo{max-width:9rem;max-height:3rem;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:.3rem;padding:.15rem}
+@media(max-width:520px){.notion-props{grid-template-columns:minmax(4.5rem,6.5rem) minmax(0,1fr)}.tools>*{max-width:100%}}
+.partner-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.new-test{min-height:32px;padding:.2rem .8rem;font-size:.82rem;color:var(--muted)}
+.track-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.9rem 1rem;border:1px dashed var(--accent);border-radius:.9rem;background:var(--surface2)}
+.track-box>div{flex:1 1 18rem;min-width:0}
+.utm-chips{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.utm-chips .tag{font-size:.72rem}
+.track-box code{display:block;font-size:.78rem;overflow-wrap:anywhere;color:var(--muted)}
+.ty-track{width:100%;text-align:left;display:grid;gap:.5rem;padding:1.1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+/* Clean pass */
+.wrap{max-width:1180px;padding-top:1.25rem}
+.top{border-bottom:0;margin-bottom:.25rem}
+.top h1{font-size:1.1rem;letter-spacing:-.01em}
+.top .sub{display:none}
+.mark{height:1.75rem;font-size:.72rem}
+.partner-intro{margin-top:.5rem}
+.partner-intro h2{font-size:clamp(1.5rem,3vw,2rem)}
+.partner-intro .eyebrow:not(:has(a)){display:none}
+.new-test{margin-left:auto}
+.partner-top+h2{margin-top:-.25rem}
+.card{padding:clamp(1rem,2.6vw,1.6rem);border-radius:1.25rem}
+label{font-weight:600;font-size:.92rem}
+label small{font-weight:400;font-size:.82rem;color:var(--muted)}
+input:not([type=checkbox]),select{min-height:44px;background:var(--bg)}
+textarea{background:var(--bg)}
+input[type=file]{min-height:auto;padding:.35rem;background:transparent;border:1px dashed var(--line)}
+input[type=file]::file-selector-button{border:0;border-radius:999px;background:var(--surface2);color:var(--ink);padding:.45rem .9rem;margin-right:.6rem;font-weight:600;cursor:pointer}
+#partner-view .brand-tools{display:none}
+#brief-tools button{border:0;background:none;padding:0;min-height:auto;color:var(--accent);font-weight:600;font-size:.9rem}
+#brief-tools button:hover{text-decoration:underline}
+/* Step 2: the picker gets the full width; the brief already lives in Notion */
+.pick-top{grid-template-columns:minmax(0,1fr)!important}
+.pick-top>.stack:first-child{display:none}
+.pick-big{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.pick-big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pick-big{grid-template-columns:minmax(0,1fr)}}
+.pick-tile{padding:1rem;border-radius:1rem;gap:.55rem}
+.pick-tile>a{display:none}
+.pick-tile:has(:checked){border-color:var(--pink);box-shadow:none;background:color-mix(in srgb,var(--pink) 5%,var(--surface))}
+.saved-banner{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:1rem;padding:.8rem 1.1rem}
+.approve-bar{border-radius:1.25rem}
+.asset .title-row h3{font-size:1.15rem}
+.plan{display:grid;gap:1rem}
+.plan-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+@media(max-width:900px){.plan-weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.plan-weeks{grid-template-columns:minmax(0,1fr)}}
+.plan-week{display:grid;gap:.5rem;align-content:start;padding:.85rem;border-radius:1rem;background:var(--surface2)}
+.plan-week h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.plan-item{display:flex;gap:.6rem;align-items:flex-start;padding:.65rem .75rem;border-radius:.8rem;background:var(--surface);border:1px solid var(--line)}
+.plan-item div{display:grid;gap:.1rem;min-width:0}
+.plan-item strong{font-size:.9rem;line-height:1.3}
+.plan-item small{font-size:.76rem}
+.plan-item.is-live{background:transparent;border-style:dashed;opacity:.8}
+.plan-icon{font-size:1.15rem;line-height:1.2}
+.plan-empty{font-size:.8rem}
+/* Partner mode: no VONQ-only tools */
+body.partner-mode #start-fresh,body.partner-mode #theme,body.partner-mode #presenter,body.partner-mode #claims-chip{display:none!important}
+/* Minimal VONQ-style skin */
+body{letter-spacing:-.006em}
+.mono,.tag,.eyebrow,.progress b{font-family:var(--sans)}
+.eyebrow{letter-spacing:.06em;font-weight:700;color:var(--accent)}
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.02em}
+.top{padding-bottom:.9rem;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.mark{width:auto;height:2rem;padding:0 .7rem;border-radius:.5rem;background:var(--pink);color:#fff;font:800 .82rem var(--sans);letter-spacing:.08em}
+.card,.notion,.pick-tile,.saved-banner,.ty-card{box-shadow:none;border-color:var(--line)}
+.card{border-radius:1.1rem}
+button,.action{border-radius:999px;padding:.45rem 1.05rem;font-weight:600}
+button.primary,.action.primary,.neutral-primary,#approve-btn{background:var(--pink)!important;border-color:var(--pink)!important;color:#fff!important}
+button.primary:hover,.action.primary:hover,.neutral-primary:hover,#approve-btn:hover{opacity:.9}
+button:hover,.action:hover{border-color:var(--ink)}
+input:not([type=checkbox]),select,textarea{border-radius:.7rem;border-color:var(--line);background:var(--surface)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.tag{border-radius:999px;padding:.12rem .6rem;background:var(--surface2);border:0}
+.progress li{border-top-width:3px}
+.progress li.done{border-color:var(--accent)}
+.progress li.here{border-color:var(--pink)}
+.progress li.here b{background:var(--pink);border-color:var(--pink);color:#fff}
+.progress li.done b{background:var(--accent);border-color:var(--accent);color:#fff}
+.saved-banner{background:var(--surface);border-left:4px solid var(--accent)}
+.ok-dot,.ty-check{background:var(--accent);color:#fff}
+.pick-tile:has(:checked){border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.pick-tile .art{color:var(--accent)}
+.ty-go{color:var(--accent)}
+a.ty-card:hover{border-color:var(--pink)}
+.ty-help{background:var(--surface2)}
+footer{border-top-color:var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">VONQ</span>
+      <div><h1>Partner Launch Kit</h1><p class="sub">EQO Screen launch kit for HAPI partners · concept demo</p></div>
+    </div>
+    <div class="tools">
+      <button type="button" data-do="reset" id="start-fresh">Start fresh</button>
+      <button type="button" id="theme" aria-pressed="false">Dark theme</button>
+      <button type="button" id="presenter" aria-pressed="false">Presenter mode</button>
+    </div>
+  </header>
+  <p id="storage-warning" class="note" role="alert" hidden>Storage is blocked: demo state will be lost on reload and will not reach the tracker</p>
+  <main id="view"></main>
+  <footer><span>Concept demo, in progress · by Islam Elsaeed · sample data · not a VONQ product</span><span id="claims-chip" class="tag" hidden></span></footer>
+</div>
+<div id="announce" class="sr" aria-live="polite" role="status"></div>
+<div id="toast" class="toast" aria-hidden="true" hidden></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <form class="stack" method="dialog">
+    <h2 id="reset-title">Start a fresh demo?</h2>
+    <p>This clears every brief, kit and click in this browser, so the form starts empty. Pages already in Notion stay there.</p>
+    <div class="tools"><button value="cancel" autofocus>Cancel</button><button class="primary" value="reset">Start fresh</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+(() => {
+const SEED = [
+  {"id":"A","name":"Partner A","type":"ATS","region":"NL","seg":"Enterprise","scores":[3,3,3,3,2],"stage":4,"mods":[0,1,2,3,4],"days":420,"custEnd":46,"usageEnd":18200,"fp":21,"seen":82,"trained":90,"attach":68,"repeat":74,"flags":"ggg"},
+  {"id":"B","name":"Partner B","type":"HCM","region":"DE","seg":"Enterprise","scores":[3,3,2,3,3],"stage":3,"mods":[0,1,2,3],"days":96,"custEnd":9,"usageEnd":1400,"fp":52,"seen":31,"trained":18,"attach":22,"repeat":11,"flags":"gra"},
+  {"id":"C","name":"Partner C","type":"Agency CRM","region":"UK","seg":"Mid-market","scores":[2,2,2,2,2],"stage":4,"mods":[1,2,3],"days":260,"custEnd":24,"usageEnd":5100,"fp":34,"seen":64,"trained":55,"attach":41,"repeat":52,"flags":"gga"},
+  {"id":"D","name":"Partner D","type":"ATS","region":"FR","seg":"Mid-market","scores":[2,2,1,3,3],"stage":3,"mods":[1,2],"days":54,"custEnd":3,"usageEnd":260,"fp":38,"seen":58,"trained":62,"attach":14,"repeat":null,"flags":"ggr"},
+  {"id":"E","name":"Partner E","type":"HCM","region":"Nordics","seg":"SMB","scores":[1,1,1,1,2],"stage":1,"mods":[],"days":null,"custEnd":0,"usageEnd":0,"fp":null,"seen":null,"trained":null,"attach":null,"repeat":null,"flags":"rnn"},
+  {"id":"F","name":"Partner F","type":"Agency CRM","region":"US","seg":"SMB","scores":[1,2,1,1,1],"stage":2,"mods":[1,2],"days":75,"custEnd":0,"usageEnd":0,"fp":null,"seen":12,"trained":0,"attach":8,"repeat":null,"flags":"ara"},
+  {"id":"G","name":"Partner G","type":"ATS","region":"UK","seg":"Enterprise","scores":[3,2,1,3,3],"stage":2,"mods":[1,2,3],"days":82,"custEnd":0,"usageEnd":0,"fp":null,"seen":19,"trained":10,"attach":0,"repeat":null,"flags":"grn"},
+  {"id":"H","name":"Partner H","type":"HCM","region":"NL","seg":"Mid-market","scores":[2,3,2,2,2],"stage":3,"mods":[0,1,2,3],"days":68,"custEnd":6,"usageEnd":520,"fp":44,"seen":71,"trained":66,"attach":28,"repeat":null,"flags":"ggr"},
+  {"id":"I","name":"Partner I","type":"ATS","region":"DE","seg":"SMB","scores":[1,1,1,2,2],"stage":4,"mods":[1],"days":140,"custEnd":3,"usageEnd":180,"fp":77,"seen":40,"trained":30,"attach":12,"repeat":20,"flags":"gaa"},
+  {"id":"J","name":"Partner J","type":"Agency CRM","region":"Nordics","seg":"Mid-market","scores":[2,1,1,2,3],"stage":0,"mods":[],"days":null,"custEnd":0,"usageEnd":0,"fp":null,"seen":null,"trained":null,"attach":null,"repeat":null,"flags":"gnn"},
+  {"id":"K","name":"Partner K","type":"HCM","region":"US","seg":"Enterprise","scores":[3,3,3,3,3],"stage":4,"mods":[0,1,2,3,4,5],"days":610,"custEnd":58,"usageEnd":24600,"fp":18,"seen":88,"trained":95,"attach":77,"repeat":81,"flags":"ggg"},
+  {"id":"L","name":"Partner L","type":"Agency CRM","region":"FR","seg":"SMB","scores":[1,1,2,1,1],"stage":3,"mods":[1],"days":110,"custEnd":2,"usageEnd":150,"fp":71,"seen":64,"trained":20,"attach":9,"repeat":15,"flags":"agr"}
+];
+
+const $ = id => document.getElementById(id);
+const view = $("view");
+const copy = value => JSON.parse(JSON.stringify(value));
+const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const base = location.href.split("#")[0];
+const connectedOwner = location.pathname === "/owner";
+const connectedPartner = location.pathname === "/partner";
+const connected = connectedOwner || connectedPartner;
+const variants = {ATS:"ats", HCM:"hcm", "Agency CRM":"crm"};
+const stages = ["Sign","Integrate","Launch","Activate","Grow"];
+const legacyVoices = ["direct","friendly","formal"];
+const demoNotionProject = "https://app.notion.com/p/422265ea4dd881b68479e3c740e1c653?pvs=204";
+const demoDeliverables = "https://app.notion.com/p/422265ea4dd8819dae23f41ffb3651d4?pvs=204";
+const audiences = {recruiters:"Recruiters",leaders:"Talent acquisition leaders",staffing:"Staffing teams"};
+const goals = {announce:"Announce Screen",activate:"Get recruiters to try Screen",enable:"Equip sales and customer success"};
+function defaultProfile(p){ return {type:p.type,audience:"recruiters",goal:"announce",notes:""}; }
+function validProfile(profile){
+  return record(profile) && Object.hasOwn(variants,profile.type) && (profile.voice === undefined || legacyVoices.includes(profile.voice)) &&
+    Object.hasOwn(audiences,profile.audience) && Object.hasOwn(goals,profile.goal) &&
+    typeof profile.notes === "string" && profile.notes.length <= 1200;
+}
+function options(items){
+  return Object.entries(items).map(([key,label]) => '<option value="'+esc(key)+'">'+esc(label)+'</option>').join("");
+}
+function withProfile(p,profile){ return profile ? {...p,type:profile.type,profile} : p; }
+function partnerAssetKeys(kit){ return pickedKeys(kit); }
+function notionURL(input){
+  if (!input) return "";
+  try {
+    const url = new URL(input);
+    const host = url.hostname;
+    const platform = host === "app.notion.com" || host === "notion.so" || host.endsWith(".notion.so") || host.endsWith(".notion.site");
+    const pagePath = /(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/?$/i.test(url.pathname);
+    return url.protocol === "https:" && !url.username && !url.password && platform && pagePath ? url.href : null;
+  } catch (error){ return null; }
+}
+function projectURL(kit){
+  return kit && kit.profile ? (connected ? kit.notion?.brief?.url || "" : liveNotion.on ? kit.liveBriefURL || "" : kit.notionURL || demoNotionProject) : "";
+}
+function deliverablesURL(kit){
+  return kit && kit.approval ? (connected ? kit.notion?.kitPage?.url || "" : liveNotion.on ? kit.liveKitURL || "" : kit.deliverablesURL || demoDeliverables) : "";
+}
+// Live Notion: when the page is served by kit_server.py with a Notion token, the app creates real Notion pages.
+const liveNotion = {on:false,ownerUrl:"",reason:""};
+const OWNER_DASHBOARD = "https://app.notion.com/p/422265ea4dd8814b9460f8c2a226b0ec";
+const notionSync = {};
+const liveNotionReady = (async () => {
+  if (connected || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const response = await fetch("/api/notion/status",{cache:"no-store"});
+    if (!response.ok) return;
+    const status = await response.json();
+    liveNotion.on = !!status.connected;
+    liveNotion.ownerUrl = notionURL(status.ownerUrl || "") || "";
+    liveNotion.reason = status.reason || "";
+  } catch (error) {}
+})();
+liveNotionReady.then(() => {
+  const note = document.getElementById("owner-notion-note");
+  if (note && !connected) note.textContent += liveNotion.on ? " Live Notion: connected." : " Live Notion: off, so links open sample pages.";
+});
+async function notionPost(kind,payload){
+  const response = await fetch("/api/notion/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || "Notion did not respond.");
+  return body;
+}
+function liveBrandPayload(b){
+  return {name:b.name,productName:b.productName,color:b.color,ctaUrl:b.ctaUrl || "",logoDataUrl:b.logoDataUrl || ""};
+}
+function refreshNotionBanners(id){
+  if (!page || page.id !== id) return;
+  const kit = accept(page.id,page.key);
+  if (!kit) return;
+  const brief = document.querySelector("#step-2 .saved-banner"), kitBox = document.querySelector("#step-4 .saved-banner");
+  if (brief) brief.outerHTML = savedBanner(...briefBannerArgs(kit));
+  if (page.step === 4 && $("step-4") && !$("step-4").hidden && kit.approval) renderStep4(kit);
+  const note = $("notion-note");
+  if (note) note.textContent = notionStatus(kit);
+}
+function briefBannerArgs(kit){
+  const s = notionSync[kit.partnerId+":brief"];
+  if (liveNotion.on && s?.state === "saving") return ["Saving to Notion…","Creating your brand submission page.",""];
+  if (liveNotion.on && s?.state === "error") return ["Saved here, not yet in Notion",s.error,""];
+  return connected || liveNotion.on ? ["Saved to Notion","You and VONQ can both see your brief.",projectURL(kit)] :
+    ["Brief saved","Saved in this demo. Notion isn’t connected, so the link opens a sample page.",projectURL(kit)];
+}
+function kitBannerArgs(kit){
+  const s = notionSync[kit.partnerId+":kit"], extra = '<button type="button" data-partner-step="3">Make changes</button>';
+  if (liveNotion.on && s?.state === "saving") return ["Your kit is approved","Putting your deliverables in Notion…","",extra];
+  if (liveNotion.on && s?.state === "error") return ["Your kit is approved","Notion didn’t save yet: "+s.error,"",extra];
+  return ["Your kit is ready","Approved "+dateTime(kit.approval.at)+". Download below, or find all deliverables in Notion.",deliverablesURL(kit),extra,"Find your deliverables in Notion"];
+}
+async function liveSync(kind,id,key,payloadFor,field){
+  await liveNotionReady;
+  if (!liveNotion.on) return;
+  const kit = accept(id,key);
+  if (!kit) return;
+  const slot = id+":"+kind;
+  notionSync[slot] = {state:"saving"};
+  refreshNotionBanners(id);
+  try {
+    const result = await notionPost(kind,{partnerId:id,token:kit.token,...(await payloadFor(kit))});
+    const url = notionURL(result.url || "");
+    if (url) await change(["kits"],data => { if (!data.kits[id]) return false; data.kits[id][field] = url; });
+    notionSync[slot] = {state:"done"};
+    notify(kind === "brief" ? "Brand submission created in Notion" : "Kit page created in Notion");
+  } catch (error){
+    notionSync[slot] = {state:"error",error:String(error.message || error)};
+    notify("Notion: "+notionSync[slot].error);
+  }
+  refreshNotionBanners(id);
+}
+function syncBrief(id,key){
+  return liveSync("brief",id,key,async kit => ({savedAt:kit.profileSavedAt,brand:liveBrandPayload(kit.brand),
+    profile:{...kit.profile,audienceLabel:audiences[kit.profile.audience] || kit.profile.audience,goalLabel:goals[kit.profile.goal] || kit.profile.goal}}),"liveBriefURL");
+}
+function syncKit(id,key){
+  return liveSync("kit",id,key,async kit => {
+    let bannerPng = "";
+    try { bannerPng = await blobDataURL((await bannerPNG(withProfile(partner(id),kit.profile),approvedBrand(kit),sizes[0],kit.approval.banner || currentParts("banner",withProfile(partner(id),kit.profile),kit,approvedBrand(kit)))).blob); } catch (error) {}
+    let linkedinPng = "";
+    try { linkedinPng = await blobDataURL((await bannerPNG(withProfile(partner(id),kit.profile),approvedBrand(kit),LI_SIZE,kit.approval.banner || currentParts("banner",withProfile(partner(id),kit.profile),kit,approvedBrand(kit)))).blob); } catch (error) {}
+    // One tracked link per asset: it counts the click, then forwards to the partner's CTA URL with UTMs.
+    const links = {};
+    for (const asset of ["email","linkedin","banner"]) links[asset] = tracked(linksFor(id,asset)[0]);
+    const destinations = {};
+    for (const asset of ["email","linkedin","banner"]) destinations[asset] = (kit.destinations || {})[asset] || kit.brand.ctaUrl || "";
+    return {approval:kit.approval,brand:liveBrandPayload(approvedBrand(kit)),bannerPng,linkedinPng,links,destinations};
+  },"liveKitURL");
+}
+function notionAction(url,label){
+  return url ? '<a class="action" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>' : "";
+}
+function projectAction(kit){ return notionAction(projectURL(kit),"Open brand submission in Notion"); }
+function deliverablesAction(kit){ return notionAction(deliverablesURL(kit),"Open kit page in Notion"); }
+function notionStatus(kit){
+  if (!connected && liveNotion.on) return kit?.liveBriefURL ? "Live: this brief is a real page in Notion." : "Live Notion is connected.";
+  if (!connected) return "Sample Notion link. Offline, new records stay in this browser.";
+  if (kit?.notion?.status === "synced") return "Saved in your Notion pages.";
+  if (kit?.notion?.status === "retry") return "Saved in the portal. Notion sync will retry.";
+  if (kit?.notionParentURL && kit.notionAvailable) return "Saved in the portal. Waiting for Notion sync.";
+  return "Saved in the portal. VONQ can connect this partner’s Notion page.";
+}
+const titles = {email:"Customer announcement email", linkedin:"LinkedIn post", banner:"In-app banner", checklist:"30-day launch checklist"};
+const tabLabels = {email:"Email", linkedin:"LinkedIn", banner:"Banner", checklist:"Checklist"};
+const assets = Object.keys(titles);
+const support = "https://hapisupport.vonq.com/hc/en-us/";
+const hub = support+"categories/22962721005596-Partner-Content-Hub";
+const playbook = "https://www.vonq.com/wp-content/uploads/2026/03/HAPI-GTM-Playbook-2026.pdf";
+const assetCatalog = {
+  email:{name:"Customer announcement email",use:"Tell customers Screen is now in your platform.",source:"Based on VONQ template",url:support+"articles/24806442240924-Partnership-Announcement-Email-Template"},
+  linkedin:{name:"LinkedIn post",use:"Announce Screen from your company page.",source:"Based on VONQ template",url:support+"articles/22963269858076-LinkedIn-Partner-Announcement-Examples"},
+  banner:{name:"In-app banner",use:"Show Screen inside your product. 1875 × 417 px.",source:"Based on VONQ template",url:support+"articles/23356380039324-CPA-banners-in-app"},
+  checklist:{name:"30-day launch checklist",use:"Dated tasks for awareness, enablement and adoption.",source:"Based on VONQ template",url:support+"articles/25919464041884-Checklist-for-successful-launch"}
+};
+const presets = {
+  announce:{label:"Announce Screen",keys:["email","linkedin","banner"]},
+  enable:{label:"Drive adoption",keys:["banner","checklist"]},
+  full:{label:"Full launch",keys:assets}
+};
+const setupDrafts = new Map();
+function recommendedPreset(p){
+  if (p.seen != null && p.seen < 40) return "announce";
+  if (p.stage < 2 || (p.trained != null && p.trained < 45)) return "enable";
+  return "full";
+}
+function kitAssetKeys(kit){ return kit.assetKeys || assets; }
+function selectionFor(p,kit){
+  return setupDrafts.get(p.id) || (kit ? kitAssetKeys(kit) : presets[recommendedPreset(p)].keys);
+}
+function sourceLink(url,label){
+  return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>';
+}
+const sizes = ["1875x417","728x90","320x100","300x250"];
+const LI_SIZE = "1200x627";
+const channels = ["email","linkedin","banner","other"];
+const eventNames = {kit_invited:"Kit invited", kit_opened:"Kit opened", brand_saved:"Brand saved", asset_copied:"Asset copied", asset_downloaded:"Asset downloaded", link_clicked:"Link clicked", screen_enabled:"Screen enabled", kit_approved:"Kit approved"};
+const PLACEHOLDER = "https://example.com/screening";
+const TRUST = "Audited monthly by Warden AI. Results are public. All 16 tested categories are clear.";
+const ANON_TRUST = "Independently audited every month. Results are public.";
+const TRUST_URL = "https://trust.warden-ai.com/vonq/ai-screening";
+const PROOF = "In a six-role pilot, SoftwareOne cut time-to-offer by 43%";
+const dayMS = 86400000;
+const date = value => new Date(value).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const dateTime = value => new Date(value).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const fresh = () => ({schemaVersion:1, partners:copy(SEED), kits:{}, events:[]});
+const keys = {partners:"plk_partners", kits:"plk_kits", events:"plk_events"};
+const stateFields = Object.keys(keys);
+let state = fresh();
+let blocked = false;
+let channel;
+let selected = "G";
+let page = null;
+let toastTimer, previewTimer;
+let resetFocus;
+let overrides = null;
+let draft = null;
+let draftProfile = null;
+let draftRevision = 0;
+let logoRevision = 0;
+let logoBusy = false;
+let logoIssue = "";
+
+function storageBlocked(){
+  blocked = true;
+  $("storage-warning").hidden = false;
+}
+
+function storedState(){
+  if (connected || blocked) return state;
+  const next = fresh();
+  for (const field of stateFields){
+    let raw;
+    try { raw = localStorage.getItem(keys[field]); }
+    catch (error){ storageBlocked(); return state; }
+    if (raw === null) continue;
+    try { next[field] = JSON.parse(raw); }
+    catch (error){ return fresh(); }
+  }
+  return validState(migrate(next)) ? next : fresh();
+}
+
+function persist(next, fields){
+  if (blocked) return;
+  const previous = {};
+  const written = [];
+  try {
+    for (const field of fields) previous[field] = localStorage.getItem(keys[field]);
+    for (const field of fields){
+      localStorage.setItem(keys[field], JSON.stringify(next[field]));
+      written.push(field);
+    }
+  } catch (error){
+    for (const field of written){
+      try {
+        if (previous[field] === null) localStorage.removeItem(keys[field]);
+        else localStorage.setItem(keys[field],previous[field]);
+      } catch (rollbackError) {}
+    }
+    storageBlocked();
+    return;
+  }
+  if (channel) channel.postMessage({type:"plk_update"});
+}
+
+let remoteRevision = -1;
+let remoteQueue = Promise.resolve();
+function remoteScope(){
+  if (connectedOwner) return {path:"/api/owner",headers:{}};
+  const token = new URLSearchParams(location.hash.split("?")[1] || "").get("k");
+  return {path:"/api/partner",headers:{Authorization:"Bearer "+(token || "")}};
+}
+async function fetchSnapshot(){
+  const {path,headers} = remoteScope();
+  const response = await fetch(path,{headers,cache:"no-store"});
+  if (!response.ok) return false;
+  const result = await response.json();
+  const changed = remoteRevision !== result.revision;
+  remoteRevision = result.revision;
+  state = result.state;
+  return changed;
+}
+async function connectedChange(edit){
+  const {path,headers} = remoteScope();
+  for (let attempt=0;attempt<3;attempt++){
+    await fetchSnapshot();
+    const next = copy(state);
+    const result = edit(next);
+    if (result === false) return false;
+    const response = await fetch(path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({revision:remoteRevision,state:next})});
+    if (response.status === 409) continue;
+    if (!response.ok){ notify("The portal could not save this change."); return false; }
+    const saved = await response.json();
+    remoteRevision = saved.revision;
+    state = saved.state;
+    return result;
+  }
+  notify("Another update was in progress. Try again.");
+  return false;
+}
+// Take the latest snapshot under a same-origin lock when the browser supports it.
+async function change(fields, edit){
+  if (connected){
+    const work = remoteQueue.then(() => connectedChange(edit)).catch(() => {
+      notify("The portal could not save this change.");
+      return false;
+    });
+    remoteQueue = work;
+    return work;
+  }
+  function commit(){
+    const next = copy(storedState());
+    const result = edit(next);
+    if (result === false) return false;
+    next.events = next.events.slice(-5000);
+    state = next;
+    persist(next, fields);
+    return result;
+  }
+  let result;
+  if (navigator.locks && !blocked) {
+    let entered = false;
+    try { result = await navigator.locks.request("plk-state", () => { entered = true; return commit(); }); }
+    catch (error){ if (entered) throw error; result = commit(); }
+  } else result = commit();
+  return result;
+}
+
+function preference(key){
+  try { return blocked ? null : localStorage.getItem(key); }
+  catch (error){ storageBlocked(); return null; }
+}
+function setPreference(key, value){
+  try {
+    if (!blocked){
+      localStorage.setItem(key,value);
+      if (channel) channel.postMessage({type:"plk_update"});
+    }
+  } catch (error){ storageBlocked(); }
+}
+
+function defaults(p){
+  return {name:p.name,productName:"EQO Screen",color:"#0E6B72",logoDataUrl:null,ctaUrl:PLACEHOLDER,language:"en"};
+}
+function partner(id, data = state){ return data.partners.find(p => p.id === id); }
+function token(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"[byte % 62]).join("");
+}
+function event(data, id, type, opts = {}){
+  const row = {id:token()+token(),ts:opts.ts || new Date().toISOString(),partnerId:id,type,asset:opts.asset || "",channel:opts.channel || "other",linkId:opts.linkId || "",simulated:opts.simulated === true};
+  if (opts.interaction) row.interaction = opts.interaction;
+  data.events.push(row);
+}
+function ensureKit(data, id){
+  if (!partner(id,data)) return null;
+  if (data.kits[id]) return data.kits[id];
+  const p = partner(id,data);
+  const kit = {partnerId:id,namedProof:connected ? false : undefined,token:connected ? Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("") : token(),createdAt:new Date().toISOString(),status:"invited",brand:defaults(p),approved:false,assetKeys:presets[recommendedPreset(p)].keys.slice()};
+  data.kits[id] = kit;
+  event(data,id,"kit_invited");
+  return kit;
+}
+const statuses = ["invited","opened","branded","live"];
+function promote(kit,status){
+  if (statuses.indexOf(kit.status) < statuses.indexOf(status)) kit.status = status;
+}
+function safeTarget(input){
+  if (!input) return "";
+  if (!/^https?:\/\//i.test(input)) return null;
+  try {
+    const url = new URL(input);
+    return url.username || url.password || url.href.length > 2048 ? null : url.href;
+  } catch (error){ return null; }
+}
+function encodeLink({partnerId,asset,channel,variant}){
+  return [partnerId,asset,channel,variant].join("~");
+}
+function decodeLink(id){
+  const parts = /^([A-L])~([a-z]+)~([a-z]+)~([a-zA-Z0-9]+)$/.exec(id);
+  if (!parts) return null;
+  const [,partnerId,asset,channel,variant] = parts;
+  if (!channels.includes(channel)) return null;
+  if (asset === "custom") return /^[A-Za-z0-9]{8}$/.test(variant) ? {partnerId,asset,channel,variant} : null;
+  if (!assets.includes(asset) || channel !== channelFor(asset)) return null;
+  if (asset === "banner" ? !sizes.includes(variant) : variant !== "main") return null;
+  return {partnerId,asset,channel,variant};
+}
+function channelFor(asset){ return asset === "checklist" ? "other" : asset; }
+function tabLink(){ return blocked ? "" : ' target="_blank" rel="noopener"'; }
+function tracked(linkId){
+  const kit = state.kits[linkId.split("~")[0]];
+  return connected && kit?.publicId ? location.origin+"/r/"+kit.publicId+"/"+linkId : base+"#/go/"+linkId;
+}
+function partnerHref(kit){ return (connected ? location.origin+"/partner" : base)+"#/p/"+kit.partnerId+"?k="+kit.token; }
+function linksFor(id,asset){
+  return (asset === "banner" ? sizes : ["main"]).map(variant => encodeLink({partnerId:id,asset,channel:channelFor(asset),variant}));
+}
+function resolveLink(id, data = state, brandOverride){
+  const link = decodeLink(id);
+  const kit = link && data.kits[link.partnerId];
+  if (!kit) return null;
+  const custom = link.asset === "custom" && (kit.customLinks || []).find(item => item.id === link.variant && item.channel === link.channel);
+  if (link.asset === "custom" && !custom) return null;
+  const brand = brandOverride || kit.brand;
+  const slug = brand.name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const params = {utm_source:slug || "partner-"+link.partnerId.toLowerCase(),utm_medium:link.channel,utm_campaign:"eqo_screen_launch",utm_content:link.asset+"_"+link.variant};
+  const target = safeTarget(custom ? custom.url : (kit.destinations && kit.destinations[link.asset]) || brand.ctaUrl);
+  const url = new URL(target || base + "#/land");
+  if (target){
+    for (const [key,value] of Object.entries(params)) url.searchParams.set(key,value);
+  } else {
+    url.hash = "/land?"+new URLSearchParams(params);
+  }
+  return {link,kit,params,finalURL:url.href,target:!!target};
+}
+
+function validLogo(logo){
+  return logo === null || (typeof logo === "string" && logo.length < 410000 && /^data:image\/(?:png|jpeg|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/.test(logo));
+}
+function validBrand(b){
+  return record(b) && typeof b.name === "string" && b.name.trim() && b.name.length <= 100 && banned(b.name,false).length === 0 &&
+    typeof b.productName === "string" && b.productName.trim() && b.productName.length <= 160 && banned(b.productName,false).length === 0 &&
+    typeof b.color === "string" && /^#[0-9a-f]{6}$/i.test(b.color) &&
+    validLogo(b.logoDataUrl) && typeof b.ctaUrl === "string" && b.ctaUrl.length <= 2048 && safeTarget(b.ctaUrl) !== null && b.language === "en";
+}
+function validEdits(edits){
+  return record(edits) && Object.entries(edits).every(([asset,parts]) => assets.includes(asset) && record(parts) &&
+    Object.entries(parts).every(([key,value]) => /^[a-z]+$/.test(key) && typeof value === "string" && value.length <= 5000));
+}
+function validApproval(a){
+  const text = value => typeof value === "string" && value.length <= 5000, day = /^\d{4}-\d{2}-\d{2}$/;
+  return record(a) && Number.isFinite(Date.parse(a.at)) && Array.isArray(a.picked) && a.picked.length > 0 &&
+    a.picked.every(key => assets.includes(key) && a[key] !== undefined) && record(a.brand) && text(a.brand.name) && text(a.brand.productName) &&
+    /^#[0-9a-f]{6}$/i.test(a.brand.color) &&
+    (a.email === undefined || (record(a.email) && text(a.email.subject) && text(a.email.body))) &&
+    (a.linkedin === undefined || (record(a.linkedin) && text(a.linkedin.caption))) &&
+    (a.banner === undefined || (record(a.banner) && text(a.banner.headline) && text(a.banner.sub) && text(a.banner.button))) &&
+    (a.checklist === undefined || (record(a.checklist) && day.test(a.checklist.launchDate) && Array.isArray(a.checklist.items) && a.checklist.items.length <= 7 &&
+      a.checklist.items.every(item => record(item) && text(item.task) && text(item.group) && day.test(item.date) && typeof item.done === "boolean")));
+}
+// Older saves may hold assets that no longer exist (one-pager, FAQ, call script).
+function migrate(data){
+  if (!record(data)) return data;
+  if (record(data.kits)) for (const kit of Object.values(data.kits)){
+    if (!record(kit)) continue;
+    if (Array.isArray(kit.assetKeys)){
+      kit.assetKeys = kit.assetKeys.filter(key => assets.includes(key));
+      if (!kit.assetKeys.length) delete kit.assetKeys;
+    }
+    delete kit.requests;
+    delete kit.artwork;
+    if (Array.isArray(kit.customLinks)) for (const link of kit.customLinks) if (record(link) && !channels.includes(link.channel)) link.channel = "other";
+  }
+  if (Array.isArray(data.events)) data.events = data.events.filter(e => !record(e) || ((e.asset === "" || assets.includes(e.asset)) &&
+    channels.includes(e.channel) && (typeof e.linkId !== "string" || e.linkId === "" || decodeLink(e.linkId) !== null)));
+  return data;
+}
+function validState(data){
+  if (!record(data) || data.schemaVersion !== 1 || !Array.isArray(data.partners) || data.partners.length !== SEED.length ||
+      !record(data.kits) || !Array.isArray(data.events) || data.events.length > 5000) return false;
+  const validPartners = SEED.every(seed => {
+    const p = data.partners.find(item => record(item) && item.id === seed.id);
+    return p && Object.keys(seed).every(key => JSON.stringify(p[key]) === JSON.stringify(seed[key]));
+  });
+  if (!validPartners) return false;
+  const validKits = Object.entries(data.kits).every(([id,k]) => /^[A-L]$/.test(id) && record(k) && k.partnerId === id &&
+    typeof k.token === "string" && /^(?:[A-Za-z0-9]{8}|[a-f0-9]{64})$/.test(k.token) && Number.isFinite(Date.parse(k.createdAt)) && statuses.includes(k.status) &&
+    typeof k.approved === "boolean" &&
+    (k.assetKeys === undefined || (Array.isArray(k.assetKeys) && k.assetKeys.length > 0 &&
+      k.assetKeys.every(key => assets.includes(key)) && new Set(k.assetKeys).size === k.assetKeys.length)) &&
+    (k.profile === undefined || (validProfile(k.profile) && Number.isFinite(Date.parse(k.profileSavedAt)))) &&
+    (k.picked === undefined || (Array.isArray(k.picked) && k.picked.every(key => assets.includes(key)) && new Set(k.picked).size === k.picked.length)) &&
+    (k.edits === undefined || validEdits(k.edits)) &&
+    (k.launchDate === undefined || /^\d{4}-\d{2}-\d{2}$/.test(k.launchDate)) &&
+    (k.approvedAt === undefined || Number.isFinite(Date.parse(k.approvedAt))) &&
+    (k.approval === undefined || validApproval(k.approval)) &&
+    ["notionURL","deliverablesURL","notionParentURL","liveBriefURL","liveKitURL"].every(key => k[key] === undefined ||
+      (typeof k[key] === "string" && k[key].length <= 2048 && notionURL(k[key]) !== null)) &&
+    validBrand(k.brand) && (k.namedProof === undefined || typeof k.namedProof === "boolean") &&
+    (k.destinations === undefined || (record(k.destinations) && Object.entries(k.destinations).every(([a,u]) =>
+      ["email","linkedin","banner"].includes(a) && typeof u === "string" && u.length <= 2048 && !!safeTarget(u)))) &&
+    (k.checklist === undefined || (record(k.checklist) && Object.entries(k.checklist).every(([key,value]) => /^[0-6]$/.test(key) && typeof value === "boolean"))) &&
+    (k.customLinks === undefined || (Array.isArray(k.customLinks) && k.customLinks.every(l => record(l) && typeof l.id === "string" &&
+      /^[A-Za-z0-9]{8}$/.test(l.id) && channels.includes(l.channel) && typeof l.url === "string" && l.url.length <= 2048 && !!safeTarget(l.url) &&
+      typeof l.label === "string" && l.label.trim() && l.label.length <= 80) && new Set(k.customLinks.map(l => l.id)).size === k.customLinks.length)));
+  return validKits && data.events.every(e => record(e) && typeof e.id === "string" && !!e.id &&
+    typeof e.ts === "string" && Number.isFinite(Date.parse(e.ts)) && !!data.kits[e.partnerId] &&
+    Object.hasOwn(eventNames,e.type) && (e.asset === "" || assets.includes(e.asset)) && channels.includes(e.channel) &&
+    typeof e.linkId === "string" && (e.linkId === "" || (decodeLink(e.linkId) || {}).partnerId === e.partnerId) &&
+    typeof e.simulated === "boolean" && (e.type !== "screen_enabled" || e.simulated));
+}
+
+const message = {
+  ats:{headline:"AI screening without building it",benefit:"Review the shortlist in the same ATS you use to manage applicants."},
+  hcm:{headline:"Hiring that fits the rest of your HR suite",benefit:"Review the shortlist in the same HR suite you use for hiring."},
+  crm:{headline:"Faster shortlists for busy recruiters",benefit:"Review the shortlist in the same staffing CRM you use for recruiting."}
+};
+const BANNER_SUB = "Every score comes with a written reason.";
+const headings = ["Why this matters","Why this partnership matters","What this means for you","The result?"];
+// Day offsets follow VONQ's "Checklist for successful launch": awareness, enablement, adoption.
+const checklist = [
+  {group:"Awareness",task:"Publish the Screen capability on your website",owner:"Partner marketing",day:3,kpi:"Visits to the capability page"},
+  {group:"Awareness",task:"Post the LinkedIn announcement",owner:"Partner marketing",day:5,kpi:"LinkedIn link clicks"},
+  {group:"Awareness",task:"Send a newsletter to all clients",owner:"Partner marketing",day:7,kpi:"% of customers who saw the announcement"},
+  {group:"Enablement",task:"Add Screen to your sales deck",owner:"Partner sales/CS",day:5,kpi:"Sales/CS teammates trained"},
+  {group:"Enablement",task:"Run the in-app banner for 2-4 weeks",owner:"Partner product team",day:7,kpi:"Banner clicks"},
+  {group:"Adoption",task:"Share a demo with clients",owner:"Partner sales/CS",day:14,kpi:"Clients who viewed the demo"},
+  {group:"Adoption",task:"Host a client webinar: explain, show the demo, answer questions",owner:"Partner sales/CS + VONQ PMM",day:28,kpi:"Customers who switched Screen on"}
+];
+const parseDay = value => { const [y,m,d] = value.split("-").map(Number); return new Date(y,m-1,d); };
+const isoDay = value => value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");
+function launchDay(kit){
+  if (kit.launchDate) return kit.launchDate;
+  const start = new Date(kit.profileSavedAt || kit.createdAt);
+  start.setDate(start.getDate()+7);
+  return isoDay(start);
+}
+function dueDay(kit,days){
+  const due = parseDay(launchDay(kit));
+  due.setDate(due.getDate()+days);
+  return due;
+}
+const builders = {
+  // Follows VONQ's "Partnership Announcement Email Template" line by line. Only product details change.
+  email: m => "Subject: {partnerName} introduces {product} powered by VONQ\n\n" +
+    "Hi {First name},\n\n" +
+    "We’re excited to share an important update that makes screening applicants simpler, faster, and more effective for your hiring team.\n\n" +
+    "Through our new partnership with VONQ, {partnerName} now offers {product} directly inside the platform, so you can review applicants without leaving your existing workflow.\n\n" +
+    "Why this partnership matters\nRecruitment teams shouldn’t have to read every application by hand to find the right people. By bringing VONQ’s AI Screening into our platform, we’ve made it possible to get a ranked shortlist from one place.\n\n" +
+    "What this means for you\nWith this new capability, you can now:\n• Get a ranked shortlist of applicants for each role\n• See a written reason for each score\n• Keep " + m.whoLower + " in control of every hiring decision\n• Work inside the tools you already use, with no new login\n\n" +
+    "The result? " + m.result + "\n\n{trust}\n{audit}\n{proof}\n\nSee the shortlist: {link}\n\n" +
+    "As always, our team is here if you have questions or want help getting started.\n\nBest regards,\n{partnerName} Team\nPowered by VONQ",
+  linkedin: () => "We are excited to announce our partnership with VONQ.\n\n" +
+    "Our customers can now use {product} to get a ranked shortlist with a written reason for each score, all from within {partnerName}. A person makes the final call.\n\n" +
+    "{trust}\n{audit}\n{proof}\n\nIf this sounds right for you, reach out to your Account Manager to get started.\n\nSee the shortlist: {link}\n\n{hashtags}",
+  banner: () => "{partnerName}\n{product}\nGet a *ranked* shortlist with {product}\n" + BANNER_SUB + "\nSee the shortlist\n{link}",
+  checklist: () => "30-day launch checklist for {product}\n\n{checklist}\n\nSee the shortlist: {link}"
+};
+function checklistCopy(kit){
+  const lines = ["Awareness","Enablement","Adoption"].map(group => group+"\n"+checklist.map((item,i) => {
+    if (item.group !== group) return "";
+    return ((kit.checklist || {})[i] ? "[x] " : "[ ] ")+item.task+" | "+item.owner+
+      " | D+"+item.day+" ("+date(dueDay(kit,item.day))+") | KPI: "+item.kpi;
+  }).filter(Boolean).join("\n")).join("\n\n");
+  return "Launch date: "+date(parseDay(launchDay(kit)))+"\n\n"+lines;
+}
+function fill(template, values){
+  return template.replace(/\{(\w+)\}/g, (match,key) => values[key] || "").replace(/\n{3,}/g,"\n\n");
+}
+function launchMessage(p){
+  const standard = message[variants[p.type]];
+  const profile = p.profile;
+  const who = {recruiters:"Your recruiters",leaders:"Your talent acquisition team",staffing:"Your staffing team"}[profile?.audience || "recruiters"];
+  const result = {
+    announce:"A clear shortlist, so your team can spend time on the right people.",
+    activate:"Start with one open role and review the shortlist for yourself.",
+    enable:"One open role is enough to show your team how it works."
+  }[profile?.goal || "announce"];
+  const whoLower = {recruiters:"your recruiters",leaders:"your talent acquisition team",staffing:"your staffing team"}[profile?.audience || "recruiters"];
+  return {...standard,who,whoLower,result};
+}
+// Raw template text. The tracked link stays as the token [link] so partners can edit around it.
+function templateRaw(asset, p, kit, brand){
+  const effective = withProfile(p,p.profile || kit.profile);
+  const named = kit.namedProof !== false;
+  const tag = brand.name.replace(/[^\p{L}\p{N}]+/gu,"") || "Partner";
+  return fill(builders[asset](launchMessage(effective)),{
+    product:brand.productName,partnerName:brand.name,trust:named ? TRUST : ANON_TRUST,
+    audit:named ? "Audit results: "+TRUST_URL : "",proof:named ? PROOF : "",
+    hashtags:"#"+tag+" #VONQ #RecruitmentMarketing #HiringSolutions",
+    link:"[link]",checklist:asset === "checklist" ? checklistCopy(kit) : ""
+  });
+}
+function templateParts(asset, p, kit, brand){
+  const text = templateRaw(asset,p,kit,brand);
+  if (asset === "email"){
+    const at = text.indexOf("\n\n");
+    return {subject:text.slice("Subject: ".length,at),body:text.slice(at+2)};
+  }
+  if (asset === "linkedin") return {caption:text};
+  if (asset === "banner"){
+    const lines = text.split("\n");
+    return {headline:lines[2],sub:lines[3],button:lines[4],style:DEFAULT_BANNER_STYLE};
+  }
+  return {text};
+}
+function currentParts(asset, p, kit, brand){
+  const base = templateParts(asset,p,kit,brand), edit = kit.edits && kit.edits[asset];
+  return edit ? {...base,...edit} : base;
+}
+function compose(asset, parts, brand, link){
+  const put = value => value.split("[link]").join(link);
+  if (asset === "email") return "Subject: "+parts.subject+"\n\n"+put(parts.body);
+  if (asset === "linkedin") return put(parts.caption);
+  if (asset === "banner") return [brand.name,brand.productName,parts.headline,parts.sub,parts.button,link].join("\n");
+  return put(parts.text);
+}
+function assetText(asset, p, kit, brand, linkId){
+  return compose(asset,currentParts(asset,p,kit,brand),brand,tracked(linkId || linksFor(p.id,asset)[0]));
+}
+
+const prohibited = [
+  ["prohibited wording",/compliant|compliance guaranteed|zero[\s-]+bias|bias[\s-]+free|bias[\s-]+audited|unique|guaranteed|40h\s+to\s+2h|700\s+per\s+webinar|picnic|revenue[\s-]+share|commission|earnings|\b(?:margin|earn)\w*\s*[:=]?\s*(?:\d|%)/i],
+  ["Attract availability",/\battract\s+is\s+(?:now\s+)?live\b|\blive\s+attract\b|\bnow\s+live\b[\s\S]{0,40}\battract\b|\battract\b[\s\S]{0,40}\bnow\s+live\b/i],
+  ["pricing (to confirm)",/[€$£]\s?\d|\d\s?(?:eur|euro|usd)\b/i],
+  ["unsupported percentage",/\d\s*%/]
+];
+function banned(text, generated = true){
+  // URLs are transport, so encoded path characters cannot turn into percentage claims.
+  const words = generated ? text.replace(/(?:https?|file):\/\/[^\s<>]+/gi,"") : text;
+  const withoutProof = generated ? words.split(PROOF).join("") : words;
+  return prohibited.filter(([,pattern]) => pattern.test(withoutProof)).map(([label,pattern]) => label+" ("+withoutProof.match(pattern)[0]+")");
+}
+function runClaimsCheck(injected = ""){
+  const failures = [];
+  const mandatoryTrust = ["email","linkedin"];
+  for (const type of Object.keys(variants)){
+    const p = SEED.find(row => row.type === type);
+    for (const named of [true,false]){
+      const kit = {namedProof:named,createdAt:"2026-01-01T12:00:00Z"};
+      for (const name of ["AI Screening by VONQ",'<img src=x onerror="alert(1)"> & {trust}']){
+        const brand = {...defaults(p),productName:name};
+        for (const asset of assets){
+          const where = variants[type]+"/"+asset+"/"+(named ? "named" : "anonymous");
+          const copyText = assetText(asset,p,kit,brand);
+          for (const failure of banned(copyText)) failures.push(where+": "+failure);
+          if (mandatoryTrust.includes(asset) && !(named ? copyText.includes(TRUST) && copyText.includes(TRUST_URL) : copyText.includes(ANON_TRUST))) failures.push(where+": missing trust line");
+          if (!named && /Warden AI|SoftwareOne/.test(copyText)) failures.push(where+": named reference while permission is off");
+          if (copyText.split(/\r?\n/).some(line => /43\s*%/.test(line.replace(/(?:https?|file):\/\/[^\s<>]+/gi,"")) && !/\bpilot\b/i.test(line))) failures.push(where+": percentage needs pilot context");
+        }
+      }
+    }
+  }
+  if (!banned(assetText("email",SEED[0],{createdAt:"2026-01-01"}, {...defaults(SEED[0]),productName:"Bias-free Screening"})).length) failures.push("Banned product-name self-test failed");
+  if (injected) for (const failure of banned(String(injected))) failures.push("Injected copy: "+failure);
+  return {pass:failures.length === 0,failures};
+}
+function claimChip(){
+  const claim = runClaimsCheck();
+  const chip = $("claims-chip");
+  chip.textContent = claim.pass ? "Claims check: pass" : "Claims check: FAIL ("+claim.failures.length+")";
+  chip.classList.toggle("bad",!claim.pass);
+  return claim;
+}
+
+function luminance(color){
+  return [1,3,5].map(i => parseInt(color.slice(i,i+2),16)/255)
+    .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
+    .reduce((sum,c,i) => sum + c*[.2126,.7152,.0722][i],0);
+}
+function contrastRatio(a,b){
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function readableText(bg){
+  return contrastRatio(bg,"#FFFFFF") >= contrastRatio(bg,"#000000") ? "#FFFFFF" : "#000000";
+}
+function accentLink(color,bg){
+  if (contrastRatio(color,bg) >= 4.5) return color;
+  const toward = readableText(bg) === "#FFFFFF" ? 255 : 0;
+  for (let step = 1; step <= 10; step++){
+    const shade = "#"+[1,3,5].map(i => {
+      const n = parseInt(color.slice(i,i+2),16);
+      return Math.round(n+(toward-n)*step/10).toString(16).padStart(2,"0");
+    }).join("");
+    if (contrastRatio(shade,bg) >= 4.5) return shade;
+  }
+  return readableText(bg);
+}
+function applyAccent(node, color){
+  // VONQ-style skin: the app keeps VONQ colours. The partner colour is saved in the brief only.
+}
+function wordmark(brand, cssClass = ""){
+  return brand.logoDataUrl ?
+    '<img class="'+cssClass+'" src="'+esc(brand.logoDataUrl)+'" alt="'+esc(brand.name)+'">' :
+    '<strong>'+esc(brand.name)+'</strong>';
+}
+function proofTag(){
+  if (page && page.kind === "p") return "";
+  return ' <span class="tag">permission to confirm</span>';
+}
+function richCopy(text,showPermission = true){
+  return text.split("\n").map(line => {
+    if (headings.includes(line)) return '<strong>'+esc(line)+'</strong>';
+    if (line === TRUST) return '<a href="'+TRUST_URL+'" target="_blank" rel="noopener">'+esc(line)+'</a>'+(showPermission ? proofTag() : "");
+    if (line === PROOF) return esc(line)+(showPermission ? proofTag() : "");
+    if (line === "Audit results: "+TRUST_URL) return 'Audit results: <a href="'+TRUST_URL+'" target="_blank" rel="noopener">'+TRUST_URL+'</a>';
+    return esc(line);
+  }).join("\n");
+}
+// In-app banner in VONQ's own CPA+ banner design (palette sampled from VONQ's published banners).
+// Only the partner logo/name changes. The partner brand colour is deliberately not used here.
+const VONQ_PINK = "#EA4B7E";
+const BANNER_STYLES = {
+  tealdark:{label:"Dark teal",bg:"#023535",band:"#3CA8A2",panel:null,text:"#FFFFFF",accent:"#EBD9EC",sub:"#D3ECEA",btn:"#EBD9EC",btnText:"#25152E"},
+  lilac:{label:"Lilac",bg:"#EBD9EC",band:"#D6BAD9",panel:"#25152E",text:"#25152E",accent:"#7A4F9C",sub:"#4A3555",btn:"#25152E",btnText:"#FFFFFF"},
+  purple:{label:"Deep purple",bg:"#25152E",band:"#EBD9EC",panel:null,text:"#FFFFFF",accent:"#EBD9EC",sub:"#DCC9DE",btn:"#25152E",btnText:"#FFFFFF"},
+  teal:{label:"Teal",bg:"#3CA8A2",band:"#5BC2BC",panel:"#023535",text:"#FFFFFF",accent:"#023535",sub:"#FFFFFF",btn:"#023535",btnText:"#FFFFFF"}
+};
+const DEFAULT_BANNER_STYLE = "tealdark";
+const SANS = "system-ui, 'Segoe UI', Arial, sans-serif";
+const SCRIPT = "'Caveat','Segoe Script','Bradley Hand','Brush Script MT',cursive";
+const AVATAR_COLORS = ["#B9806C","#D9AE90","#7E5B4E","#E4C7A8","#4F8F8B","#8F6B86","#C98796","#6A9E9A"];
+const bannerLayouts = {
+  "1875x417":{w:1875,h:417,art:{poly:"0,0 900,0 860,417 0,417",clip:[0,0,900,417],s:1,ox:0},
+    head:{x:940,y:120,maxW:895,size:64,lines:2},sub:{x:940,y:248,size:28,maxW:895},
+    btn:{x:940,y:318,h:64,font:26,maxW:300},strip:{right:1835,y:304,h:92,pw:400,vw:170}},
+  // LinkedIn's recommended image size for a company-page post.
+  "1200x627":{w:1200,h:627,art:{poly:"0,0 580,0 540,627 0,627",clip:[0,0,580,627],s:1.2,ox:220},
+    head:{x:610,y:170,maxW:550,size:62,lines:2},sub:{x:610,y:350,size:26,maxW:550},
+    btn:{x:610,y:410,h:64,font:24,maxW:320},strip:{right:1160,y:510,h:84,pw:340,vw:150}},
+  "728x90":{w:728,h:90,art:{clip:[0,0,200,90],s:90/417,ox:0},
+    head:{x:214,y:36,maxW:336,size:24,lines:2},
+    btn:{right:712,y:46,h:32,font:14,maxW:146},strip:{right:712,y:10,h:24,pw:84,vw:56}},
+  "320x100":{w:320,h:100,art:{clip:[0,0,96,100],s:.24,ox:215},
+    head:{x:106,y:24,maxW:206,size:16,lines:2},
+    btn:{x:106,y:62,h:28,font:12,maxW:100},strip:{right:312,y:66,h:20,pw:52,vw:40}},
+  "300x250":{w:300,h:250,art:{clip:[0,0,300,128],s:.3,ox:-35},
+    head:{x:18,y:164,maxW:264,size:26,lines:2},
+    btn:{x:18,y:206,h:34,font:14,maxW:126},strip:{right:282,y:211,h:24,pw:72,vw:50}}
+};
+const measure = document.createElement("canvas").getContext("2d");
+function textWidth(text, weight, size, family = SANS){
+  measure.font = weight+" "+size+"px "+family;
+  return measure.measureText(text).width;
+}
+// "Get a *ranked* shortlist with EQO Screen": asterisks mark the accent word(s), drawn in a script font.
+function headlineTokens(text){
+  const out = [];
+  String(text).split(/(\*[^*]+\*)/).forEach(seg => {
+    const accent = /^\*[^*]+\*$/.test(seg);
+    seg.replace(/\*/g,"").split(/\s+/).filter(Boolean).forEach(word => out.push({word,accent}));
+  });
+  return out;
+}
+const tokenWidth = (t,size) => t.accent ? textWidth(t.word,700,size*1.2,SCRIPT) : textWidth(t.word,800,size);
+function lineWidth(items,size){
+  return items.reduce((sum,t,i) => sum+tokenWidth(t,size)+(i ? textWidth(" ",800,size) : 0),0);
+}
+function fitHeadline(tokens,size,maxW,maxLines){
+  let last = null;
+  for (let s = size; s >= 8; s--){
+    const lines = [];
+    let cur = null;
+    for (const t of tokens){
+      if (cur && lineWidth(cur.concat(t),s) <= maxW) cur.push(t);
+      else { cur = [t]; lines.push(cur); }
+    }
+    if (lines.length === 2 && maxLines >= 2){
+      // Balance the two lines instead of filling the first one.
+      const all = tokens;
+      let best = null;
+      for (let i = 1; i < all.length; i++){
+        const worst = Math.max(lineWidth(all.slice(0,i),s),lineWidth(all.slice(i),s));
+        if (worst <= maxW && (!best || worst < best.worst)) best = {i,worst};
+      }
+      if (best){ lines.length = 0; lines.push(all.slice(0,best.i),all.slice(best.i)); }
+    }
+    last = {size:s,lines};
+    if (lines.length <= maxLines && lines.every(l => lineWidth(l,s) <= maxW)) return last;
+  }
+  return {size:last ? last.size : 8,lines:last ? last.lines.slice(0,maxLines) : []};
+}
+function fitOne(text, weight, size, maxW, min = 7){
+  let s = size;
+  while (s > min && textWidth(text,weight,s) > maxW) s--;
+  return s;
+}
+function avatarSVG(x,y,r,i,id){
+  const bg = AVATAR_COLORS[i % AVATAR_COLORS.length];
+  return '<g transform="translate('+x+' '+y+') scale('+r/50+')"><circle r="50" fill="'+bg+'"/><g clip-path="url(#av'+id+')">'+
+    '<circle cy="-8" r="18" fill="#F6ECE6" opacity=".75"/><ellipse cy="50" rx="34" ry="30" fill="#F6ECE6" opacity=".75"/></g></g>';
+}
+// Left side: EQO Screen product card over a grid of abstract candidate avatars (no real photos).
+function bannerArt(st,a,id){
+  const [cx,cy,cw,ch] = a.clip, s = a.s;
+  const poly = a.poly || [cx+","+cy,(cx+cw)+","+cy,(cx+cw)+","+(cy+ch),cx+","+(cy+ch)].join(" ");
+  let grid = "";
+  for (let i = -1; i <= 11; i++) for (let j = 0; j < 8; j++) grid += avatarSVG(44+84*i,44+84*j,36,i*3+j*5+8,id);
+  const ring = 2*Math.PI*38;
+  const bars = [[330,206],[270,246],[210,286]].map(([w,y]) =>
+    '<circle cx="38" cy="'+y+'" r="7" fill="#3CA8A2"/><rect x="58" y="'+(y-7)+'" width="'+w+'" height="14" rx="7" fill="#E4DDE8"/>').join("");
+  const card = '<g transform="translate(250 44)"><rect x="6" y="10" width="430" height="322" rx="22" fill="#000" opacity=".28"/>'+
+    '<rect width="430" height="322" rx="22" fill="#FFFFFF"/>'+
+    avatarSVG(46,66,28,0,id)+
+    '<text x="92" y="60" font-family="'+SANS+'" font-size="24" font-weight="800" fill="#25152E">Candidate name</text>'+
+    '<text x="92" y="86" font-family="'+SANS+'" font-size="16" font-weight="500" fill="#8A8394">Role applied for</text>'+
+    '<circle cx="350" cy="64" r="38" fill="none" stroke="#EDE6F0" stroke-width="9"/>'+
+    '<circle cx="350" cy="64" r="38" fill="none" stroke="#3CA8A2" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(ring*.86).toFixed(1)+' '+ring.toFixed(1)+'" transform="rotate(-90 350 64)"/>'+
+    '<text x="350" y="73" text-anchor="middle" font-family="'+SANS+'" font-size="30" font-weight="800" fill="#25152E">86</text>'+
+    '<text x="350" y="89" text-anchor="middle" font-family="'+SANS+'" font-size="11" font-weight="600" fill="#8A8394">/ 100</text>'+
+    '<text x="350" y="126" text-anchor="middle" font-family="'+SANS+'" font-size="14" font-weight="700" fill="#5C4A66">Screen score</text>'+
+    '<rect x="24" y="142" width="382" height="2" fill="#EDE6F0"/>'+
+    '<text x="24" y="178" font-family="'+SANS+'" font-size="16" font-weight="800" fill="#25152E">Why this score</text>'+bars+'</g>';
+  return '<defs><clipPath id="av'+id+'"><circle r="50"/></clipPath><clipPath id="ar'+id+'"><polygon points="'+poly+'"/></clipPath></defs>'+
+    (st.panel ? '<polygon points="'+poly+'" fill="'+st.panel+'"/>' : "")+
+    '<g clip-path="url(#ar'+id+')"><g transform="translate('+(cx-a.ox*s)+' '+cy+') scale('+s+')">'+grid+card+'</g></g>';
+}
+function bannerDefaults(p,b){ return {headline:"Get a *ranked* shortlist with "+((b && b.productName) || "EQO Screen"),sub:BANNER_SUB,button:"See the shortlist",style:DEFAULT_BANNER_STYLE}; }
+let bannerSeq = 0;
+// Logos often carry empty padding or are white-on-transparent. Crop to the visible mark and note if it is light,
+// so the banner can give it a dark pill. Cached per logo.
+const logoInfo = new Map();
+async function prepareLogo(src){
+  if (!src) return null;
+  if (logoInfo.has(src)) return logoInfo.get(src);
+  let info = {src,light:false};
+  try {
+    const img = await loadImage(src);
+    const w0 = img.naturalWidth || 600, h0 = img.naturalHeight || 200, k = Math.min(1,1200/Math.max(w0,h0));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1,Math.round(w0*k)); c.height = Math.max(1,Math.round(h0*k));
+    const x = c.getContext("2d");
+    x.drawImage(img,0,0,c.width,c.height);
+    const d = x.getImageData(0,0,c.width,c.height).data;
+    const box = () => ({x0:c.width,y0:c.height,x1:-1,y1:-1,n:0,lum:0});
+    const opaque = box(), ink = box();
+    const add = (bx,i,j,l) => { bx.x0 = Math.min(bx.x0,i); bx.y0 = Math.min(bx.y0,j); bx.x1 = Math.max(bx.x1,i); bx.y1 = Math.max(bx.y1,j); bx.n++; bx.lum += l; };
+    for (let j=0;j<c.height;j++) for (let i=0;i<c.width;i++){
+      const o = (j*c.width+i)*4;
+      if (d[o+3] < 40) continue;
+      const l = (.2126*d[o]+.7152*d[o+1]+.0722*d[o+2])/255;
+      add(opaque,i,j,l);
+      if (!(d[o] > 242 && d[o+1] > 242 && d[o+2] > 242)) add(ink,i,j,l);
+    }
+    if (opaque.n){
+      const lightMark = ink.n < opaque.n*.05;          // white logo on transparent
+      const bx = lightMark ? opaque : ink;
+      const pad = Math.round(Math.max(bx.x1-bx.x0,bx.y1-bx.y0)*.04);
+      const cx = Math.max(0,bx.x0-pad), cy = Math.max(0,bx.y0-pad);
+      const cw = Math.min(c.width,bx.x1+pad+1)-cx, ch = Math.min(c.height,bx.y1+pad+1)-cy;
+      const out = document.createElement("canvas");
+      out.width = cw; out.height = ch;
+      out.getContext("2d").drawImage(c,cx,cy,cw,ch,0,0,cw,ch);
+      info = {src:out.toDataURL("image/png"),light:lightMark || bx.lum/bx.n > .78};
+    }
+  } catch (error) {}
+  logoInfo.set(src,info);
+  return info;
+}
+function bannerSVG(p,b,size,parts,logo = b.logoDataUrl){
+  parts = parts || bannerDefaults(p,b);
+  // Unique ids: the page holds several copies of a banner, some hidden, and clip-path must not point at a hidden one.
+  const l = bannerLayouts[size], st = BANNER_STYLES[parts.style] || BANNER_STYLES[DEFAULT_BANNER_STYLE], id = size+"-"+(++bannerSeq);
+  const fit = fitHeadline(headlineTokens(parts.headline),l.head.size,l.head.maxW,l.head.lines);
+  const lh = fit.size*1.14;
+  const name = b.name.length > 40 ? b.name.slice(0,39)+"…" : b.name;
+  let out = '<svg xmlns="http://www.w3.org/2000/svg" class="banner-preview" width="'+l.w+'" height="'+l.h+'" viewBox="0 0 '+l.w+' '+l.h+
+    '" role="img" aria-label="'+esc(b.name+" · "+b.productName+" · "+parts.headline.replace(/\*/g,"")+" · "+parts.button)+'">'+
+    '<rect width="'+l.w+'" height="'+l.h+'" fill="'+st.bg+'"/>'+
+    '<polygon points="0,'+(l.h*.9)+' '+l.w+','+(l.h*.62)+' '+l.w+','+l.h+' 0,'+l.h+'" fill="'+st.band+'"/>'+
+    bannerArt(st,l.art,id);
+  out += fit.lines.map((line,i) => '<text x="'+l.head.x+'" y="'+(l.head.y+i*lh)+'" font-family="'+SANS+'" font-size="'+fit.size+'" font-weight="800" fill="'+st.text+'" xml:space="preserve">'+
+    line.map(t => t.accent ? '<tspan font-family="'+SCRIPT+'" font-size="'+(fit.size*1.2).toFixed(1)+'" font-weight="700" fill="'+st.accent+'">'+esc(t.word)+'</tspan>' : '<tspan>'+esc(t.word)+'</tspan>').join(" ")+'</text>').join("");
+  if (l.sub){
+    const fs = fitOne(parts.sub,500,l.sub.size,l.sub.maxW);
+    out += '<text x="'+l.sub.x+'" y="'+l.sub.y+'" font-family="'+SANS+'" font-size="'+fs+'" font-weight="500" fill="'+st.sub+'">'+esc(parts.sub)+'</text>';
+  }
+  // Button
+  const bt = l.btn, pad = bt.h*.6, bf = fitOne(parts.button,800,bt.font,bt.maxW-2*pad);
+  const bw = Math.min(bt.maxW,Math.ceil(textWidth(parts.button,800,bf)+2*pad)), bx = bt.right ? bt.right-bw : bt.x;
+  out += '<rect x="'+bx+'" y="'+bt.y+'" width="'+bw+'" height="'+bt.h+'" rx="'+bt.h/2+'" fill="'+st.btn+'"/>'+
+    '<text x="'+(bx+bw/2)+'" y="'+(bt.y+bt.h/2+bf*.35)+'" text-anchor="middle" font-family="'+SANS+'" font-size="'+bf+'" font-weight="800" fill="'+st.btnText+'">'+esc(parts.button)+'</text>';
+  // Logo strip: [partner] [VONQ]
+  const sp = l.strip, gap = Math.round(sp.h*.2), rx = (sp.h*.28).toFixed(1);
+  const vx = sp.right-sp.vw, px = vx-gap-sp.pw, inner = sp.h*.1;
+  out += '<rect x="'+px+'" y="'+sp.y+'" width="'+sp.pw+'" height="'+sp.h+'" rx="'+rx+'" fill="'+(logo && logoInfo.get(logo)?.light ? "#25152E" : "#FFFFFF")+'"/>';
+  if (logo){
+    const info = logoInfo.get(logo);
+    out += '<image href="'+esc(info ? info.src : logo)+'" x="'+(px+inner)+'" y="'+(sp.y+inner)+'" width="'+(sp.pw-2*inner)+'" height="'+(sp.h-2*inner)+'" preserveAspectRatio="xMidYMid meet"/>';
+  }
+  else {
+    const nf = fitOne(name,800,sp.h*.42,sp.pw-2*inner,5);
+    out += '<text x="'+(px+sp.pw/2)+'" y="'+(sp.y+sp.h/2+nf*.35)+'" text-anchor="middle" font-family="'+SANS+'" font-size="'+nf+'" font-weight="800" fill="#25152E">'+esc(name)+'</text>';
+  }
+  out += '<rect x="'+vx+'" y="'+sp.y+'" width="'+sp.vw+'" height="'+sp.h+'" rx="'+rx+'" fill="'+VONQ_PINK+'"/>'+
+    '<text x="'+(vx+sp.vw/2)+'" y="'+(sp.y+sp.h/2+sp.h*.15)+'" text-anchor="middle" font-family="'+SANS+'" font-size="'+(sp.h*.42).toFixed(1)+'" font-weight="900" letter-spacing="'+(sp.h*.04).toFixed(1)+'" fill="#FFFFFF">VONQ</text></svg>';
+  return out;
+}
+function loadImage(src){
+  return new Promise((resolve,reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+const blobDataURL = blob => new Promise((resolve,reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = reject;
+  reader.readAsDataURL(blob);
+});
+async function bannerPNG(p,b,size,parts){
+  const {w,h} = bannerLayouts[size];
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  async function draw(logo){
+    const src = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(bannerSVG(p,b,size,parts,logo));
+    ctx.drawImage(await loadImage(src),0,0);
+    return new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG export failed")),"image/png"));
+  }
+  try {
+    if (b.logoDataUrl){ await loadImage(b.logoDataUrl); await prepareLogo(b.logoDataUrl); }
+    return {blob:await draw(b.logoDataUrl),fallback:false};
+  } catch (error){
+    if (!b.logoDataUrl) throw error;
+    canvas.width = w;
+    return {blob:await draw(null),fallback:true};
+  }
+}
+
+function report(id){
+  const events = state.events.filter(e => e.partnerId === id).sort((a,b) => Date.parse(b.ts)-Date.parse(a.ts));
+  const count = type => events.filter(e => e.type === type).length;
+  const used = count("asset_copied")+count("asset_downloaded");
+  const clicks = events.filter(e => e.type === "link_clicked");
+  return {events,opens:count("kit_opened"),branded:count("brand_saved"),approved:count("kit_approved"),used,clicks,enabled:count("screen_enabled"),invited:count("kit_invited")};
+}
+function shownStatus(kit,r){
+  if (!kit) return "Not created";
+  if (kit.approvedAt) return "Approved";
+  if (r.clicks.length) return "Clicks";
+  if (r.used) return "Assets used";
+  return {invited:"Invited",opened:"Opened",branded:"Branded",live:"Assets used"}[kit.status];
+}
+function statBar(value,max,hatched){
+  return '<div class="track" aria-hidden="true"><i class="'+(hatched ? "simulated" : "")+'" style="width:'+(max ? 100*value/max : 0)+'%"></i></div>';
+}
+function stats(rows,max){
+  return '<ul class="stats">'+rows.map(row => '<li><div><span>'+row[0]+'</span><span class="mono">'+row[1]+
+    (row[2] ? ' <small>'+row[2]+'</small>' : "")+'</span></div>'+statBar(row[1],max,row[3])+'</li>').join("")+'</ul>';
+}
+function channelChart(clicks){
+  if (!clicks.length) return '<p class="muted">No tracked clicks yet.</p>';
+  const chartColors = ["#252529","#56565D","#777780","#A2A2AA","#C5C5CA","#D6D6DA","#E3E3E6"];
+  let start = 0;
+  const split = channels.map((name,i) => ({name,count:clicks.filter(e => e.channel === name).length,color:chartColors[i]})).filter(c => c.count);
+  const bars = split.map(c => {
+    const w = c.count*100/clicks.length;
+    const rect = '<rect x="'+start+'" width="'+w+'" height="10" fill="'+c.color+'"/>';
+    start += w;
+    return rect;
+  }).join("");
+  return '<svg class="channel-chart" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>'+
+    '<ul class="channel-list">'+split.map(c => '<li>'+c.name+' <strong>'+c.count+'</strong> ('+Math.round(c.count*100/clicks.length)+'%)</li>').join("")+'</ul>';
+}
+function pmmShell(){
+  const options = state.partners.map(p => '<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
+  view.innerHTML = `
+    <div class="stack">
+      <section class="page-intro stack">
+        <p class="eyebrow">VONQ view</p>
+        <h2>Partner dashboard</h2>
+        <p class="sub">Create a co-branded Screen launch kit, share one link and follow what happens next.</p>
+        <div class="tools"><button type="button" class="primary" data-do="partner-form">Try the partner intake form</button>
+          <a class="action" href="#/partner" target="_blank" rel="noopener">Open partner view ↗</a>
+          <a class="action" href="${OWNER_DASHBOARD}" target="_blank" rel="noopener">Open VONQ owner dashboard in Notion</a></div>
+        <p class="sub" id="owner-notion-note">Every partner in one table in Notion: brief, assets picked, status and links to their pages. Activity below shows the same, live in this app.</p>
+      </section>
+      <div class="section-heading">
+        <nav class="workspace-nav" aria-label="Dashboard sections">
+          <button type="button" data-panel="setup" aria-pressed="true" aria-controls="pmm-setup">Kit setup</button>
+          <button type="button" data-panel="activity" aria-pressed="false" aria-controls="pmm-activity">Activity</button>
+          <button type="button" data-panel="tools" aria-pressed="false" aria-controls="pmm-tools">Demo tools</button>
+        </nav>
+        <label>Partner<select id="partner-picker">${options}</select></label>
+      </div>
+      <section class="setup-grid" id="pmm-setup" aria-label="Kit setup">
+        <section class="card stack setup-card">
+          <div class="title-row"><h3 id="setup-title"></h3><span class="tag" id="setup-status"></span></div>
+          <p class="sub" id="setup-meta"></p>
+          <fieldset class="asset-picker stack compact" id="asset-picker" tabindex="-1">
+            <legend>Suggest assets</legend>
+            <p id="preset-reason" class="sub"></p>
+            <p class="sub">Tick what to suggest. Select a name to preview it.</p>
+            <div class="tools preset-controls" aria-label="Start with a suggested set">
+              ${Object.entries(presets).map(([key,preset]) => '<button type="button" data-preset="'+key+'" aria-pressed="false">'+esc(preset.label)+'</button>').join("")}
+            </div>
+            <p class="sub" id="asset-choice-count" aria-live="polite"></p>
+            <div class="pick-grid">
+              ${assets.map(key => {
+                const a = assetCatalog[key];
+                return '<div class="pick-card"><div class="pick-heading"><label class="check"><input type="checkbox" data-pick="'+key+'"><span class="sr">Include '+esc(a.name)+'</span></label>'+
+                  '<button type="button" data-preview-asset="'+key+'" aria-haspopup="dialog">'+esc(a.name)+'</button></div><small>'+esc(a.use)+'</small>'+
+                  sourceLink(a.url,a.source)+'</div>';
+              }).join("")}
+            </div>
+          </fieldset>
+        </section>
+        <div class="stack">
+          <section class="card stack compact">
+            <h3>Build and share</h3>
+              <p class="sub">Build the kit, then share the link. The partner can change the picks.</p>
+            <div id="toolbar"><button class="primary" type="button" data-do="create" id="save-kit-assets">Build launch kit</button></div>
+            <div class="stack compact" id="partner-link" tabindex="-1"></div><div id="setup-notion-project" hidden></div>
+            <details class="disclosure" id="kit-settings" hidden>
+              <summary>Kit settings</summary>
+              <label class="check"><input id="named-proof" type="checkbox">Named proof (permission to confirm with VONQ)</label>
+              <form id="notion-link-form" class="stack compact">
+                <label>${connected ? "Private Notion parent page URL" : "Brand submission page URL"}<input id="notion-project-url" type="url" maxlength="2048" placeholder="Paste this partner’s Notion project link"></label>
+                <p class="sub">${connected ? "Use this partner’s private Notion parent page. Both pages will be created beneath it." : "Optionally link separate Notion pages for this partner."}</p>
+                ${connected ? "" : '<label>Kit page URL<input id="notion-deliverables-url" type="url" maxlength="2048" placeholder="Paste this partner’s kit page link"></label>'}
+                <div><button type="submit">Save project link</button></div>
+                <p class="bad" id="notion-link-error" role="alert" hidden></p>
+              </form>
+            </details>
+          </section>
+          <section class="card stack compact">
+            <h3>Partner progress</h3>
+            <div class="stack compact" id="partner-progress"></div>
+          </section>
+          <section class="card stack compact">
+            <h3>From VONQ resources to a partner launch</h3>
+          <ol class="guide">
+            <li><span class="number" aria-hidden="true">1</span><div><strong>Choose the launch activities</strong><small>Use the playbook to decide where this partner needs help. ${sourceLink(playbook,"VONQ HAPI GTM Playbook")}</small></div></li>
+            <li><span class="number" aria-hidden="true">2</span><div><strong>Build the matching Screen materials</strong><small>The references beside each option show where the format or product context comes from. Share one link so the partner can co-brand and review the selected drafts. ${sourceLink(hub,"VONQ Partner Content Hub")}</small></div></li>
+            <li><span class="number" aria-hidden="true">3</span><div><strong>See what gets used</strong><small>Activity shows which materials get copied or downloaded and which links get clicks.</small></div></li>
+          </ol>
+            <div><button type="button" data-panel="activity">View activity</button></div>
+          </section>
+        </div>
+      </section>
+      <dialog id="asset-preview-dialog" aria-labelledby="asset-preview-title">
+        <div class="stack compact">
+          <div class="title-row"><h3 id="asset-preview-title"></h3><button type="button" id="close-asset-preview" autofocus>Close</button></div>
+          <p class="sub" id="asset-preview-status"></p>
+          <div id="pmm-asset-preview"></div>
+        </div>
+      </dialog>
+      <section class="stack" id="pmm-activity" aria-label="Activity" hidden>
+        <section class="card stack" id="partner-detail" aria-labelledby="detail-title">
+          <div class="section-heading"><div><h3 id="detail-title" tabindex="-1"></h3><p class="sub">Playbook strategy · Create feedback loop</p></div>
+            ${connected ? "" : '<button type="button" class="primary" data-do="simulate">Simulate 2 weeks</button>'}
+          </div>
+          <p class="note sub">${connected ? "Owner access. This view combines submissions, drafts, downloads and tracked clicks." : "Sample data. Customer turn-ons are simulated; in real life they come from HAPI usage data (to confirm with VONQ)."}</p>
+          <dl id="kit-metrics" class="kit-metrics"></dl>
+          <div class="grid"><section class="stack compact" id="partner-funnel"></section><div class="stack" id="partner-breakdown"></div></div>
+          <div class="stack compact" id="owner-submissions"></div>
+          <div class="stack compact" id="asset-usage"></div>
+          <div class="stack compact" id="pmm-deliverables"></div>
+          <details class="disclosure" id="activity-log"><summary>Events timeline <span id="latest-event" class="sub"></span></summary><div class="stack compact" id="partner-events"></div></details>
+        </section>
+        <section class="card stack compact">
+          <h3>All partners</h3>
+          <div class="tablewrap" tabindex="0" role="region" aria-label="Partner dashboard table">
+            <table class="partners"><thead><tr>${["Partner","Type","Stage","Kit status","Opens","Assets used","Clicks","Last activity"].map(t => '<th scope="col">'+t+'</th>').join("")}
+            </tr></thead><tbody id="partner-rows"></tbody></table>
+          </div>
+        </section>
+      </section>
+      <section class="stack" id="pmm-tools" aria-label="Demo tools" hidden>
+        <section class="card stack compact">
+          <h3>Demo data</h3>
+          <p class="sub">Save a copy of the demo, restore a previous session or start over with the sample partners.</p>
+          <div class="tools">
+            <button type="button" data-do="export">Export JSON</button>
+            ${connected ? "" : '<button type="button" data-do="import">Import JSON</button><button type="button" id="reset-open" data-do="reset">Reset demo</button>'}
+          </div>
+          <details class="disclosure"><summary>How this fits</summary><p>VONQ’s playbook uses “Onboarding is the key”, “Increase adoption” and “Create feedback loop”. This kit adds Screen assets for the partner and tracked links for the PMM.</p></details>
+        </section>
+        <section class="card stack compact">
+          <div class="title-row"><h3>Link builder</h3><span class="tag">Playbook strategy · Create feedback loop</span></div>
+          <form class="stack compact" id="link-builder"><div class="grid">
+            <label>Target URL<input name="url" type="url" required maxlength="2048" placeholder="https://example.com/screening"></label>
+            <label>Partner<select name="partner">${options}</select></label>
+            <label>Channel<select name="channel">${channels.map(c => '<option>'+c+'</option>').join("")}</select></label>
+            <label>Label<input name="label" required maxlength="80"></label>
+          </div><div class="tools"><button>Create tracked link</button></div>
+          <p id="builder-error" class="bad" role="alert" hidden></p></form>
+          <div class="stack compact" id="custom-links"></div>
+        </section>
+      </section>
+    </div>`;
+  const dialog = $("asset-preview-dialog");
+  $("close-asset-preview").addEventListener("click",() => dialog.close());
+  dialog.addEventListener("close",() => {
+    const button = view.querySelector('[data-preview-asset="'+dialog.dataset.asset+'"]');
+    if (button) button.focus({preventScroll:true});
+  });
+}
+function openPanel(panel){
+  for (const name of ["setup","activity","tools"]) $("pmm-"+name).hidden = name !== panel;
+  view.querySelectorAll(".workspace-nav [data-panel]").forEach(button => {
+    button.setAttribute("aria-pressed",String(button.dataset.panel === panel));
+  });
+}
+function assetUsage(events){
+  const rows = assets.map(asset => {
+    const related = events.filter(e => e.asset === asset && ["asset_copied","asset_downloaded","link_clicked"].includes(e.type));
+    const actual = related.filter(e => !e.simulated);
+    if (!related.length) return "";
+    const count = (type,events) => events.filter(e => e.type === type).length;
+    const copied = actual.filter(e => e.type === "asset_copied" && e.interaction !== "tracked_link").length;
+    const shared = actual.filter(e => e.type === "asset_copied" && e.interaction === "tracked_link").length;
+    return '<tr><th scope="row">'+esc(titles[asset])+'</th><td>'+copied+'</td><td>'+count("asset_downloaded",actual)+'</td><td>'+
+      shared+'</td><td>'+count("link_clicked",actual)+'</td><td>'+count("link_clicked",related.filter(e => e.simulated))+'</td><td>'+
+      (actual[0] ? '<time datetime="'+esc(actual[0].ts)+'">'+dateTime(actual[0].ts)+'</time>' : "—")+'</td></tr>';
+  }).join("");
+  return '<h4>Usage by asset</h4>'+(rows ? '<div class="tablewrap" tabindex="0" role="region" aria-label="Usage by asset"><table class="events">'+
+    '<thead><tr>'+["Asset","Copies","Downloads","Links copied","Clicks","Simulated clicks","Last observed use"].map(label => '<th scope="col">'+label+'</th>').join("")+
+    '</tr></thead><tbody>'+rows+'</tbody></table></div>' : '<p class="sub">Copies, downloads and tracked clicks will appear here.</p>');
+}
+function refreshPMM(){
+  const focus = document.activeElement;
+  const rowFocus = focus && focus.dataset.partner;
+  $("partner-rows").innerHTML = state.partners.map(p => {
+    const kit = state.kits[p.id], r = report(p.id);
+    return '<tr data-row="'+p.id+'"'+(selected === p.id ? ' class="selected"' : "")+'>'+
+      '<td><button type="button" class="text" data-partner="'+p.id+'" aria-current="'+(selected === p.id)+'">'+esc(p.name)+'</button></td><td>'+
+      p.type+'</td><td>'+stages[p.stage]+'</td><td><span class="tag">'+shownStatus(kit,r)+'</span></td><td class="mono">'+r.opens+
+      '</td><td class="mono">'+r.used+'</td><td class="mono">'+r.clicks.length+'</td><td>'+(r.events.length ? dateTime(r.events[0].ts) : "—")+'</td></tr>';
+  }).join("");
+  if (rowFocus) view.querySelector('button[data-partner="'+rowFocus+'"]').focus({preventScroll:true});
+  const p = partner(selected), kit = state.kits[selected], r = report(selected);
+  $("partner-picker").value = selected;
+  $("setup-title").textContent = p.name;
+  $("setup-meta").textContent = [p.type,p.region,stages[p.stage]].join(" · ");
+  $("setup-status").textContent = shownStatus(kit,r);
+  $("detail-title").textContent = p.name+" activity";
+  refreshAssetSelection(p,kit);
+  if ($("asset-preview-dialog").open) refreshSetupPreview(p,kit,$("asset-preview-dialog").dataset.asset);
+  $("kit-settings").hidden = !kit;
+  const project = projectURL(kit), projectBox = $("setup-notion-project");
+  projectBox.hidden = !project;
+  if (projectBox.dataset.url !== project){
+    projectBox.dataset.url = project;
+    projectBox.innerHTML = projectAction(kit);
+  }
+  const notionInput = $("notion-project-url");
+  const configured = connected ? kit?.notionParentURL || "" : project;
+  const deliveries = deliverablesURL(kit);
+  if (notionInput.dataset.snapshot !== [selected,configured,deliveries].join("|")){
+    notionInput.dataset.snapshot = [selected,configured,deliveries].join("|");
+    notionInput.value = configured;
+    if ($("notion-deliverables-url")) $("notion-deliverables-url").value = deliveries;
+    errorAt("notion-link-error","");
+  }
+  const linkPanel = $("partner-link"), url = kit ? partnerHref(kit) : "";
+  if (linkPanel.dataset.url !== url+blocked || !linkPanel.firstElementChild){
+    linkPanel.dataset.url = url+blocked;
+    linkPanel.innerHTML = kit ? '<div class="tools">'+
+      '<a class="action primary" href="'+esc(url)+'"'+tabLink()+'>Open partner link</a>'+
+      '<button type="button" data-do="copy-partner" id="copy-partner">Copy partner link</button></div>'+
+      '<details class="link-address"><summary>View partner link</summary><p class="code">'+esc(url)+'</p></details>' :
+      '<p class="sub">Build the kit to get a link you can share with '+esc(p.name)+'.</p>';
+  }
+  $("kit-metrics").innerHTML = [["Kit opens",r.opens],["Assets used",r.used],["Link clicks",r.clicks.length],["Screen turn-ons (simulated)",r.enabled]]
+    .map(([label,value]) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join("");
+  const progress = $("partner-progress");
+  progress.innerHTML = kit ? progressHTML(kit,kitReach(kit),false)+'<div class="tools">'+(kit.picked ? '<span class="sub">Picked: '+esc(pickedKeys(kit).map(a => tabLabels[a]).join(", "))+'</span>' : "")+
+      projectAction(kit)+deliverablesAction(kit)+'</div>' :
+    '<p class="sub">Build the kit to share it with '+esc(p.name)+'.</p>';
+  const permission = $("named-proof");
+  permission.checked = !kit || kit.namedProof !== false;
+  permission.disabled = !kit;
+  const rows = [
+    ["Invited",r.invited],["Kit opened",r.opens],["Branded",r.branded],["Approved",r.approved],
+    ["Assets used",r.used],["Link clicks",r.clicks.length],
+    ['Customers turned Screen on <span class="tag">simulated</span>',r.enabled,"",true]
+  ];
+  for (const [i,previous] of [[2,r.opens],[6,r.clicks.length]]){
+    if (previous) rows[i][2] = Math.round(rows[i][1]*100/previous)+"% of previous count";
+  }
+  $("partner-funnel").innerHTML = '<h4>Partner funnel</h4>'+stats(rows,Math.max(...rows.map(row => row[1])));
+  const rankings = [...assets,"custom"].map(asset => [
+    titles[asset] || "Custom links",r.clicks.filter(e => (e.asset || "custom") === asset).length
+  ]).filter(row => row[1]).sort((a,b) => b[1]-a[1]);
+  $("partner-breakdown").innerHTML = '<section class="stack compact"><h4>Top assets by clicks</h4>'+
+    (rankings.length ? stats(rankings,rankings[0][1]) : '<p class="muted">No tracked clicks yet.</p>')+
+    '</section><section class="stack compact"><h4>Channel split</h4>'+channelChart(r.clicks)+'</section>';
+  $("asset-usage").innerHTML = assetUsage(r.events);
+  const submitted = Object.values(state.kits).filter(item => item.profile);
+  $("owner-submissions").innerHTML = '<h4>Partner submissions</h4>'+
+    (submitted.length ? '<div class="tablewrap"><table class="events"><thead><tr><th>Partner</th><th>Brief saved</th><th>Assets picked</th><th>Status</th><th>Downloads</th><th>Notion</th></tr></thead><tbody>'+
+      submitted.map(item => {
+        const downloads = report(item.partnerId).events.filter(e => e.type === "asset_downloaded" && !e.simulated);
+        return '<tr><th scope="row">'+esc(item.brand.name)+'</th><td>'+dateTime(item.profileSavedAt)+'</td><td>'+
+          (item.picked ? esc(pickedKeys(item).map(a => tabLabels[a]).join(", ")) : "Not picked yet")+'</td><td><span class="tag">'+stageLabel(item)+'</span>'+
+          (item.approvedAt ? ' '+dateTime(item.approvedAt) : "")+'</td><td>'+downloads.length+'</td><td><div class="tools">'+
+          projectAction(item)+deliverablesAction(item)+'</div></td></tr>';
+      }).join("")+'</tbody></table></div>' : '<p class="sub">Submitted briefs will appear here.</p>');
+  $("pmm-deliverables").innerHTML = '<h4>Brand submission</h4>'+(kit?.profile ? brandCard(kit)+(kit.approval ?
+    '<div class="stack compact"><strong>Kit approved '+dateTime(kit.approval.at)+'</strong><div class="tools">'+kit.approval.picked.map(a => '<span class="tag">'+esc(titles[a])+'</span>').join(" ")+deliverablesAction(kit)+'</div></div>' :
+    '<p class="sub">Not approved yet.</p>') : '<p class="sub">The partner has not saved a brief yet.</p>');
+  const latest = r.events[0];
+  $("latest-event").textContent = latest ? " · Latest: "+eventNames[latest.type] : "";
+  $("partner-events").innerHTML = (r.events.length ? '<div class="tablewrap" tabindex="0" role="region" aria-label="Latest 30 kit events"><table class="events"><thead><tr>'+
+    ["Time","Event","Asset","Channel","Data"].map(t => '<th scope="col">'+t+'</th>').join("")+
+    '</tr></thead><tbody>'+r.events.slice(0,30).map(e => '<tr><td><time datetime="'+esc(e.ts)+'">'+dateTime(e.ts)+'</time></td>'+
+      '<td>'+eventNames[e.type]+'</td><td>'+(titles[e.asset] || (e.linkId && e.linkId.includes("~custom~") ? "Custom link" : "—"))+
+      '</td><td>'+e.channel+'</td><td>'+(e.simulated ? '<span class="tag">simulated</span>' : 'Demo interaction')+'</td></tr>').join("")+
+    '</tbody></table></div>' : '<p class="muted">No events yet for this partner.</p>');
+  const list = $("custom-links");
+  const customLinks = (kit && kit.customLinks) || [];
+  const linkMarkup = '<h4>Custom links for '+esc(partner(selected).name)+'</h4>'+
+    (customLinks.length ? customLinks.map(l => {
+      const id = encodeLink({partnerId:selected,asset:"custom",channel:l.channel,variant:l.id}), url = tracked(id);
+      return '<div class="link-box"><strong>'+esc(l.label)+'</strong> <span class="tag">'+l.channel+'</span>'+
+        '<p class="code"><a href="'+esc(url)+'"'+tabLink()+'>'+esc(url)+'</a></p>'+
+        '<button type="button" data-do="copy-tracked" data-link="'+id+'">Copy</button></div>';
+    }).join("") : '<p class="muted">No custom links yet.</p>');
+  if (list.dataset.snapshot !== linkMarkup){
+    list.dataset.snapshot = linkMarkup;
+    list.innerHTML = linkMarkup;
+  }
+}
+function refreshAssetSelection(p,kit){
+  const keys = selectionFor(p,kit);
+  const sameSet = other => keys.length === other.length && keys.every(key => other.includes(key));
+  const changed = !kit || !sameSet(kitAssetKeys(kit));
+  const suggestion = recommendedPreset(p);
+  const reason = suggestion === "announce" ? " · "+p.seen+"% saw the announcement in the Tracker." :
+    suggestion === "enable" ? " · Start with the banner and the launch checklist." : " · Cover announcement and enablement.";
+  $("preset-reason").textContent = "Suggested for "+p.name+": "+presets[suggestion].label+reason;
+  view.querySelectorAll("[data-preset]").forEach(button => {
+    button.setAttribute("aria-pressed",String(sameSet(presets[button.dataset.preset].keys)));
+  });
+  view.querySelectorAll("[data-pick]").forEach(input => { input.checked = keys.includes(input.dataset.pick); });
+  $("asset-choice-count").textContent = keys.length ? keys.length+" of "+assets.length+" assets selected"+(kit && changed ? " · Update the kit to apply changes." : ".") : "Select at least one asset to build the kit.";
+  $("toolbar").hidden = !changed;
+  $("save-kit-assets").disabled = !keys.length;
+  $("save-kit-assets").setAttribute("aria-describedby","asset-choice-count");
+  $("save-kit-assets").textContent = kit ? "Update launch kit" : "Build launch kit";
+  $("partner-link").hidden = !!kit && changed;
+}
+function select(id){
+  if (!partner(id)) return;
+  selected = id;
+  $("link-builder").elements.partner.value = id;
+  refreshPMM();
+}
+function seededRandom(seed){
+  return () => {
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    return seed/4294967296;
+  };
+}
+function simulate(data,id){
+  const kit = ensureKit(data,id);
+  if (!kit) return false;
+  const ordinal = data.events.filter(e => e.partnerId === id && e.type === "kit_opened" && e.simulated).length;
+  const random = seededRandom(id.charCodeAt(0)*1279+(ordinal+1)*7919);
+  const count = (min,max) => min+Math.floor(random()*(max-min+1));
+  const now = Date.now();
+  const included = partnerAssetKeys(kit);
+  const scenarios = [
+    ["kit_opened",1,13,14],["brand_saved",1,12,13],
+    ["asset_copied",count(8,14),7,12],["asset_downloaded",count(2,5),7,12],
+    ["link_clicked",count(90,160),1,11],["screen_enabled",count(2,6),0,5]
+  ];
+  const weights = {email:40,linkedin:30,banner:25,checklist:5};
+  const totalWeight = included.reduce((sum,key) => sum+weights[key],0);
+  function clickAsset(){
+    let roll = random()*totalWeight;
+    return included.find(key => (roll -= weights[key]) < 0) || included[0];
+  }
+  for (const [type,n,min,max] of scenarios){
+    for (let i=0;i<n;i++){
+      let ts;
+      for (let attempt=0;attempt<5;attempt++){
+        ts = new Date(now-(count(min,max-1)+random())*dayMS);
+        if (![0,6].includes(ts.getDay()) || random()<.2) break;
+      }
+      const opts = {simulated:true,ts:ts.toISOString()};
+      if (type.startsWith("asset") || type === "link_clicked"){
+        const asset = type === "link_clicked" ? clickAsset() : included[count(0,included.length-1)];
+        const channel = channelFor(asset);
+        const list = linksFor(id,asset);
+        Object.assign(opts,{asset,channel,linkId:list[count(0,list.length-1)]});
+      }
+      event(data,id,type,opts);
+    }
+  }
+  promote(kit,"live");
+}
+
+const LINK_PH = "[Tracked link appears with the final draft]";
+const stepNames = ["Your brand","Pick assets","Review & approve","Your kit"];
+function pickedKeys(kit){
+  const keys = kit.picked || kit.assetKeys || assets;
+  return assets.filter(key => keys.includes(key));
+}
+// Furthest step this kit can open: brief saved, assets picked, approved.
+function kitReach(kit){
+  if (!kit?.profile) return 1;
+  if (kit.approvedAt) return 4;
+  return kit.picked?.length ? 3 : 2;
+}
+function stageLabel(kit){
+  if (!kit) return "No kit yet";
+  if (!kit.profile) return "Waiting for brief";
+  if (kit.approvedAt) return "Approved";
+  return kit.picked?.length ? "Reviewing assets" : "Picking assets";
+}
+function progressHTML(kit,at,interactive){
+  const reach = kitReach(kit), approved = !!kit?.approvedAt;
+  return '<ol class="progress">'+stepNames.map((name,i) => {
+    const n = i+1, done = n < reach || (approved && n === 4);
+    const inner = '<b>'+(done ? "✓" : n)+'</b><span>'+name+'</span>';
+    return '<li class="'+(done ? "done" : "")+(n === at ? " here" : "")+'">'+(interactive && n <= reach ?
+      '<button type="button" data-partner-step="'+n+'"'+(n === at ? ' aria-current="step"' : "")+'>'+inner+'</button>' :
+      '<div class="step-static">'+inner+'</div>')+'</li>';
+  }).join("")+'</ol>';
+}
+function sigOf(kit){
+  return JSON.stringify([kit.brand,kit.profile,kit.edits,kit.launchDate,kit.picked,kit.approval,kit.checklist,kit.approvedAt]);
+}
+
+function notionCard(title,props){
+  return '<article class="notion notion-card"><div class="notion-crumb">Notion · VONQ Partners</div>'+
+    '<div class="notion-head"><span class="notion-icon" aria-hidden="true"></span><h3 class="notion-title">'+esc(title)+'</h3></div>'+
+    '<dl class="notion-props">'+props.map(([key,value]) => '<dt>'+esc(key)+'</dt><dd>'+value+'</dd>').join("")+'</dl></article>';
+}
+function swatch(color){ return '<span class="swatch" style="background:'+esc(color)+'"></span> '+esc(color.toUpperCase()); }
+function brandCard(kit){
+  const b = kit.brand, pr = kit.profile;
+  return notionCard("Brand submission · "+b.name,[
+    ["Company",esc(b.name)],["Platform",'<span class="tag">'+esc(pr.type)+'</span>'],["Audience",esc(audiences[pr.audience])],
+    ["Goal",esc(goals[pr.goal])],["Screen name",esc(b.productName)],
+    ["Logo",b.logoDataUrl ? '<img class="notion-logo" src="'+esc(b.logoDataUrl)+'" alt="'+esc(b.name)+' logo">' : "Text wordmark"],
+    ["Brand colour",swatch(b.color)],["CTA URL",esc(b.ctaUrl || "Not set")],
+    ["Submitted",dateTime(kit.profileSavedAt)],["Visible to","You and VONQ"]
+  ]);
+}
+function notionLabel(live){ return connected || liveNotion.on ? live : "Open sample Notion page"; }
+function savedBanner(title,note,url,extra = "",label = "Open in Notion"){
+  return '<div class="saved-banner"><span class="ok-dot" aria-hidden="true">✓</span><div><strong>'+esc(title)+'</strong><small>'+esc(note)+'</small></div>'+
+    '<div class="tools">'+notionAction(url,notionLabel(label))+extra+'</div></div>';
+}
+
+function partnerShell(kit){
+  view.innerHTML = `
+    <div class="stack" id="partner-view">
+      <section class="partner-intro stack compact">
+        <div class="partner-top"><p class="eyebrow">Partner view${page.demo ? ' · <a href="#/vonq">Back to VONQ dashboard</a>' : ""}</p>
+        ${connected ? "" : '<button type="button" class="new-test" data-do="new-test">↺ Start a new test</button>'}</div>
+        <h2 id="partner-heading"></h2>
+      </section>
+      <nav id="progress" aria-label="Launch steps"></nav>
+      <div class="tools" id="brief-tools" hidden><button type="button" data-do="edit-brief">Edit brief</button></div>
+      <section class="intake-layout" id="step-1" aria-labelledby="intake-heading">
+        <form id="brand-form" class="card stack" novalidate>
+          <div><h3 id="intake-heading" tabindex="-1">Tell us about your brand</h3><p id="profile-status" class="sub"></p></div>
+          <label>Company name<input id="brand-name" required maxlength="100" aria-describedby="company-name-error"></label>
+          <p id="company-name-error" class="bad" role="alert" hidden></p>
+          <div class="grid">
+            <label>Platform type<select id="partner-type">${options({ATS:"ATS",HCM:"HCM","Agency CRM":"Agency"})}</select></label>
+            <label>Audience<select id="kit-audience">${options(audiences)}</select></label>
+            <label>Goal<select id="launch-goal">${options(goals)}</select></label>
+            <label>Screen name in your product<input id="product-name" maxlength="160" aria-describedby="product-error"></label>
+          </div>
+          <p id="product-error" class="bad" role="alert" hidden></p>
+          <div class="grid">
+            <label>Logo <small>PNG, JPG or SVG, up to 300 KB.</small><input id="logo" type="file" aria-describedby="logo-error" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml"></label>
+            <div class="brand-tools"><label>Brand colour (optional, used for small accents)<input id="color" type="color"></label><label>Hex<input id="hex" maxlength="7" aria-describedby="brand-error"></label></div>
+          </div>
+          <p id="logo-error" class="bad" role="alert" hidden></p><div id="logo-preview" class="stack compact"></div>
+          <label>Your main page <small>Where your buttons go by default, for example your EQO Screen page. In step 3 you can pick a different page for each asset.</small><input id="cta" type="url" maxlength="2048" aria-describedby="brand-error"></label>
+          <p id="brand-error" class="bad" role="alert" hidden></p>
+          <details class="disclosure"><summary>Notes for VONQ (optional)</summary>
+            <label>Notes for the VONQ team <small>Tone, words to avoid, launch timing. Saved with your brief in Notion.</small><textarea id="brand-notes" maxlength="1200"></textarea></label>
+          </details>
+          <p id="draft-note" class="note sub" hidden>Save to apply these changes.</p>
+          <div class="tools"><button class="neutral-primary" id="brand-save">Save and continue</button><button type="button" data-do="defaults">Reset form</button></div>
+        </form>
+        <aside class="card stack compact intake-example">
+          <div><h3>Live preview</h3><p class="sub">Your logo, colour and name.</p></div>
+          <div id="intake-preview"></div>
+        </aside>
+      </section>
+      <section class="stack" id="step-2" tabindex="-1" hidden></section>
+      <section class="stack" id="step-3" tabindex="-1" hidden></section>
+      <section class="stack" id="step-4" tabindex="-1" hidden></section>
+    </div>`;
+  syncFields(kit.brand,kit.profile || defaultProfile(partner(kit.partnerId)));
+  $("brand-name").placeholder = "Your company name";
+  $("cta").placeholder = "https://yourcompany.com/eqo-screen";
+  if (!kit.profile){ $("brand-name").value = ""; $("cta").value = ""; }
+}
+function showStep(step,kit,focus = false){
+  if (page.step === 3 && $("step-3") && !$("step-3").hidden) flushEdits();
+  step = Math.max(1,Math.min(step,kitReach(kit)));
+  page.step = step;
+  for (let n=1;n<=4;n++) $("step-"+n).hidden = n !== step;
+  $("progress").innerHTML = progressHTML(kit,step,true);
+  $("brief-tools").hidden = !kit.profile || step === 1;
+  if (step === 2) renderStep2(kit);
+  if (step === 3) renderStep3(kit);
+  if (step === 4) renderStep4(kit);
+  page.sig = sigOf(kit);
+  if (focus){
+    window.scrollTo(0,0);
+    (step === 1 ? $("intake-heading") : view.querySelector("#step-"+step+" [data-focus]") || $("step-"+step)).focus({preventScroll:true});
+  }
+}
+function refreshStep(kit){
+  if (page.step === 1 || page.sig === sigOf(kit)) return;
+  const active = document.activeElement;
+  if (page.step === 3 && active && active.matches && active.matches("[data-edit]")) return;
+  showStep(page.step,kit);
+}
+function selectAsset(asset){
+  const card = $("asset-"+asset);
+  if (!card) return;
+  page.asset = asset;
+  view.querySelectorAll("#asset-list .asset").forEach(el => { el.hidden = el !== card; });
+  view.querySelectorAll("[data-asset-tab]").forEach(button => {
+    button.setAttribute("aria-pressed",String(button.dataset.assetTab === asset));
+  });
+}
+function syncFields(b,profile = draftProfile){
+  $("partner-type").value = profile.type;
+  $("kit-audience").value = profile.audience;
+  $("launch-goal").value = profile.goal;
+  $("brand-notes").value = profile.notes;
+  $("brand-name").value = b.name;
+  $("product-name").value = b.productName;
+  $("color").value = b.color;
+  $("hex").value = b.color.toUpperCase();
+  $("cta").value = b.ctaUrl;
+  $("logo").value = "";
+}
+function errorAt(id,message){
+  $(id).textContent = message;
+  $(id).hidden = !message;
+}
+function getBrand(kit){
+  const name = $("brand-name").value.trim(), productName = $("product-name").value.trim();
+  const hex = $("hex").value.trim(), inputURL = $("cta").value.trim(), url = safeTarget(inputURL);
+  const productError = !productName ? "Enter a product name." : banned(productName,false).length ? "This product name contains wording the claims rules disallow." : "";
+  const nameError = !name ? "Enter a company name." : banned(name,false).length ? "The company name contains wording the claims rules disallow." : "";
+  const colorError = !/^#[0-9a-f]{6}$/i.test(hex) ? "Enter a six-digit hex colour such as #0E6B72." : "";
+  const urlError = url === null ? "Enter a valid http:// or https:// CTA URL, or leave it blank." : "";
+  const show = !page || page.tried || !!kit.profile;
+  errorAt("product-error",show ? productError : "");
+  errorAt("company-name-error",show ? nameError : "");
+  errorAt("brand-error",show ? colorError || urlError : "");
+  errorAt("logo-error",logoIssue);
+  for (const [id,issue] of [["product-name",productError],["brand-name",nameError],["hex",colorError],["cta",urlError],["logo",logoIssue]]){
+    $(id).setAttribute("aria-invalid",String(!!issue));
+  }
+  return {
+    valid:!(productError || nameError || colorError || urlError || logoBusy),
+    profile:{type:$("partner-type").value,audience:$("kit-audience").value,goal:$("launch-goal").value,notes:$("brand-notes").value.trim()},
+    brand:{name:nameError ? kit.brand.name : name,productName:productError ? kit.brand.productName : productName,
+      color:colorError ? $("color").value : hex,ctaUrl:urlError ? kit.brand.ctaUrl : url,logoDataUrl:draft.logoDataUrl,language:"en"}
+  };
+}
+function checklistPreview(kit,readOnly = false){
+  return '<div class="checklist stack compact">'+["Awareness","Enablement","Adoption"].map(group => '<div><h4>'+group+'</h4>'+
+    checklist.map((item,i) => item.group !== group ? "" : '<label class="check"><input type="checkbox" data-check="'+i+'"'+
+      ((kit.checklist || {})[i] ? " checked" : "")+(readOnly ? " disabled" : "")+'><span>'+esc(item.task)+'<small>'+esc(item.owner)+' · D+'+item.day+' · '+
+      date(dueDay(kit,item.day))+'</small></span></label>').join("")+'</div>').join("")+'</div>';
+}
+function brandedMessage(asset,text,b,url,showPermission = true,media = ""){
+  const email = asset === "email";
+  const breakAt = email ? text.indexOf("\n\n") : -1;
+  const subject = email ? text.slice("Subject: ".length,breakAt) : "";
+  const body = breakAt >= 0 ? text.slice(breakAt+2) : text;
+  const initials = b.name.split(/\s+/).map(word => Array.from(word)[0]).slice(0,2).join("").toUpperCase();
+  const identity = b.logoDataUrl ? wordmark(b,"identity-logo") : '<span class="identity-initials" aria-hidden="true">'+esc(initials)+'</span>';
+  const href = url ? '<a class="preview-cta" href="'+esc(url)+'"'+tabLink()+'>See the shortlist</a>' :
+    '<span class="preview-cta">See the shortlist</span>';
+  const ctaText = "See the shortlist: "+(url || LINK_PH);
+  const copy = (email ? body.replace(/\n*Powered by VONQ\s*$/,"") : body).split(ctaText).map(part => richCopy(part,showPermission)).join(href);
+  if (email){
+    // The partner sends this email, so their logo leads. The VONQ banner is the hero image.
+    const mark = b.logoDataUrl ? '<img class="vq-logo" src="'+esc(b.logoDataUrl)+'" alt="'+esc(b.name)+'">' : '<strong class="vq-name">'+esc(b.name)+'</strong>';
+    return '<section class="branded-copy vq-email"><div class="copy-subject"><span>Subject</span>'+esc(subject)+'</div>'+
+      '<div class="vq-head">'+mark+'</div>'+(media ? '<div class="vq-hero">'+media+'</div>' : "")+
+      '<div class="copy-body">'+copy+'</div>'+
+      '<div class="vq-foot">'+esc(b.name)+' · Powered by <span class="vq-mark">VONQ</span></div></section>';
+  }
+  if (asset === "linkedin"){
+    const li = b.logoDataUrl && logoInfo.get(b.logoDataUrl);
+    const avatar = b.logoDataUrl ? '<img class="li-avatar" src="'+esc(li ? li.src : b.logoDataUrl)+'" alt=""'+(li?.light ? ' style="background:#25152E"' : "")+'>' : '<span class="li-avatar">'+esc(initials)+'</span>';
+    return '<section class="li-post"><div class="li-head">'+avatar+'<div><strong>'+esc(b.name)+'</strong><small>4,812 followers</small><small>1h · <span aria-label="Public">🌐</span></small></div><span class="li-follow">+ Follow</span></div>'+
+      '<div class="li-text">'+copy+'</div>'+(media ? '<div class="li-media">'+media+'</div>' : "")+
+      '<div class="li-counts"><span>👍💡 48</span><span>6 comments · 3 reposts</span></div>'+
+      '<div class="li-actions"><span>👍 Like</span><span>💬 Comment</span><span>🔁 Repost</span><span>➤ Send</span></div></section>';
+  }
+  return '<section class="branded-copy'+(email ? "" : " linked-preview")+'"><div class="copy-identity">'+identity+
+    '<div><strong>'+esc(b.name)+'</strong><p class="sub">'+(email ? "From" : "Company page preview")+'</p></div></div>'+
+    (email ? '<div class="copy-subject"><span>Subject</span>'+esc(subject)+'</div>' : "")+
+    '<div class="copy-body">'+copy+'</div>'+(media ? '<div class="li-media">'+media+'</div>' : "")+'</section>';
+}
+function emailDocument(text,b,id){ return brandedDocument("email",text,b,id); }
+function brandedDocument(asset,text,b,id,heroSrc = ""){
+  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(b.productName)+' announcement</title>'+
+    '<style>body{max-width:640px;margin:24px auto;padding:0 12px;font:16px/1.5 system-ui,sans-serif;color:#18181B;overflow-wrap:anywhere}'+
+    '.branded-copy{border:1px solid #e1e1e5;border-radius:10px;overflow:hidden;background:#fff}'+
+    '.copy-identity,.copy-subject,.copy-body{padding:12px 16px}.copy-identity{display:flex;align-items:center;gap:12px}'+
+    '.copy-identity,.copy-subject{border-bottom:1px solid #e1e1e5}.copy-identity p{margin:0;color:#5C5C66}.copy-subject{font-weight:700}'+
+    '.copy-subject span{display:block;font-size:.8em;color:#5C5C66}.copy-body{white-space:pre-wrap}'+
+    '.identity-logo,.identity-initials{width:48px;height:48px;flex:none;object-fit:contain}.identity-initials{display:grid;place-items:center}'+
+    '.preview-cta{display:inline-block;padding:9px 22px;font-weight:700;background:#023535;color:#fff;border-radius:999px;text-decoration:none}'+
+    '.copy-subject{color:#25152E}a{color:#0B6E69}.preview-cta{color:#fff}'+
+    '.vq-head{display:flex;align-items:center;padding:16px 16px 12px;background:#fff;color:#25152E;border-bottom:0}.vq-name{font-size:20px;font-weight:800}.vq-hero img{display:block;width:100%;height:auto}'+
+    '.vq-pill{display:inline-flex;align-items:center;min-height:40px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 12px;background:#fff;border-radius:8px;color:#25152E;font-weight:800}'+
+    '.vq-logo{max-height:44px;max-width:224px;object-fit:contain}.vq-powered{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}'+
+    '.vq-mark{display:inline-block;padding:3px 10px;background:#EA4B7E;color:#fff;font-weight:900;letter-spacing:.06em;font-size:13px;border-radius:7px}'+
+    '.vq-foot{padding:12px 16px;background:#EBD9EC;color:#25152E;text-align:center;font-size:13px}</style>'+
+    '<body>'+brandedMessage(asset,text,b,tracked(id),false,heroSrc ? '<img src="'+esc(heroSrc)+'" width="1875" height="417" alt="'+esc(b.productName)+'">' : "")+'</body></html>';
+}
+function linkedinLength(text){ return Array.from(text).length; }
+function issuesFor(asset,parts,id){
+  const list = banned(Object.values(parts).join("\n"));
+  if (asset === "linkedin" && linkedinLength(compose("linkedin",parts,{},tracked(linksFor(id,"linkedin")[0]))) > 1300) list.push("the post is over 1,300 characters");
+  return list;
+}
+function previewHTML(asset,p,kit,b,parts){
+  if (asset === "banner") return bannerSVG(p,b,sizes[0],parts)+'<details class="disclosure"><summary>Smaller sizes</summary><div class="stack compact">'+
+    sizes.slice(1).map(size => '<div class="banner-size"><p class="sub">'+size.replace("x"," × ")+'</p>'+bannerSVG(p,b,size,parts)+'</div>').join("")+'</div></details>';
+  const media = asset === "email" ? bannerSVG(p,b,sizes[0],currentParts("banner",p,kit,b)) :
+    asset === "linkedin" ? bannerSVG(p,b,LI_SIZE,currentParts("banner",p,kit,b)) : "";
+  return brandedMessage(asset,compose(asset,parts,b,LINK_PH),b,"",true,media);
+}
+// VONQ dashboard preview of one asset.
+function refreshSetupPreview(p,kit,asset){
+  const sample = kit || {createdAt:new Date().toISOString(),brand:defaults(p)};
+  const b = sample.brand;
+  p = withProfile(p,sample.profile);
+  const preview = $("pmm-asset-preview");
+  applyAccent(preview,b.color);
+  $("asset-preview-title").textContent = assetCatalog[asset].name;
+  $("asset-preview-status").textContent = "Preview for "+b.name+(kit?.profile ? " · Saved partner brief" : " · The partner adds their branding in the kit");
+  const parts = currentParts(asset,p,sample,b);
+  const html = asset === "checklist" ? '<p class="sub">Launch '+esc(b.productName)+' inside '+esc(b.name)+'</p>'+checklistPreview(sample,true) :
+    previewHTML(asset,p,sample,b,parts);
+  if (preview.dataset.snapshot !== html){
+    preview.innerHTML = html;
+    preview.dataset.snapshot = html;
+  }
+}
+
+// Light refresh. Runs while the partner types in the brief form.
+function partnerAssets(p,kit){
+  const {brand:b,profile} = getBrand(kit);
+  p = withProfile(p,profile);
+  applyAccent($("partner-view"),b.color);
+  $("partner-heading").textContent = b.name+" launch kit";
+  const changed = JSON.stringify(b) !== JSON.stringify(kit.brand) || JSON.stringify(profile) !== JSON.stringify(kit.profile || defaultProfile(partner(kit.partnerId)));
+  $("draft-note").hidden = !changed;
+  $("profile-status").textContent = kit.profile ? "Saved "+dateTime(kit.profileSavedAt)+". You can change it any time." : "Fill this in once. We reuse it for every asset.";
+  $("brand-save").textContent = kit.profile ? "Save changes" : "Save and continue";
+  const sample = {...kit,edits:undefined};
+  const text = compose("email",templateParts("email",p,sample,b),b,LINK_PH);
+  const example = brandedMessage("email",text,b,"",true,bannerSVG(p,b,sizes[0],bannerDefaults(p,b)));
+  const intakePreview = $("intake-preview");
+  if (intakePreview.dataset.snapshot !== example){
+    intakePreview.dataset.snapshot = example;
+    intakePreview.innerHTML = example;
+  }
+  $("logo-preview").innerHTML = b.logoDataUrl ? '<div class="tools">'+wordmark(b,"landing-logo")+'<button type="button" data-do="remove-logo">Remove logo</button></div>' :
+    "";
+  $("progress").innerHTML = progressHTML(kit,page.step,true);
+}
+
+// Step 2: pick assets.
+const pickArt = {
+  email:'<svg class="art" viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="10" width="100" height="50" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 16l46 28 46-28" fill="none" stroke="currentColor" stroke-width="3"/></svg>',
+  linkedin:'<svg class="art" viewBox="0 0 120 70" aria-hidden="true"><rect x="10" y="6" width="100" height="58" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="28" cy="24" r="8" fill="currentColor"/><path d="M42 20h54M42 30h38M20 44h80M20 54h56" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  banner:'<svg class="art" viewBox="0 0 120 70" aria-hidden="true"><rect x="6" y="20" width="108" height="30" rx="5" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M16 31h44M16 40h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="84" y="27" width="22" height="16" rx="4" fill="currentColor"/></svg>',
+  checklist:'<svg class="art" viewBox="0 0 120 70" aria-hidden="true"><path d="M12 16l6 6 11-12M12 38l6 6 11-12M12 60l6 6 11-12" transform="translate(0,-8)" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 14h66M42 36h66M42 58h46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+function renderStep2(kit){
+  const picks = page.picks = pickedKeys(kit).slice(), suggested = kit.assetKeys || [];
+  $("step-2").innerHTML = savedBanner(...briefBannerArgs(kit))+
+    '<div class="grid pick-top"><div class="stack compact">'+brandCard(kit)+'<p class="sub" id="notion-note">'+esc(notionStatus(kit))+'</p></div>'+
+    '<div class="card stack compact"><div><h3 id="pick-heading" tabindex="-1" data-focus>Pick your assets</h3><p class="sub">Tick what you need. We add your logo, colour and name.</p></div>'+
+    '<div class="pick-big">'+assets.map(asset => '<div class="pick-tile"><label class="check"><input type="checkbox" data-pick-asset="'+asset+'"'+(picks.includes(asset) ? " checked" : "")+'><strong>'+esc(titles[asset])+'</strong></label>'+
+      pickArt[asset]+'<small>'+esc(assetCatalog[asset].use)+'</small>'+(suggested.includes(asset) ? '<span class="tag">Suggested by VONQ</span>' : "")+
+      sourceLink(assetCatalog[asset].url,assetCatalog[asset].source)+'</div>').join("")+'</div>'+
+    '<div class="tools"><button type="button" data-do="pick-all">Select all</button><button type="button" class="neutral-primary" id="pick-continue" data-do="pick-continue">Continue</button><span class="sub" id="pick-count" aria-live="polite"></span></div></div></div>'+
+    '<section class="card plan" id="launch-plan" aria-live="polite"></section>';
+  refreshPickCount();
+}
+function refreshPickCount(){
+  if (!$("pick-count")) return;
+  $("pick-count").textContent = page.picks.length+" of "+assets.length+" selected";
+  $("pick-continue").disabled = !page.picks.length;
+  const kit = accept(page.id,page.key);
+  if ($("launch-plan") && kit) $("launch-plan").innerHTML = planHTML(kit,page.picks);
+}
+// Example launch plan: what to post by when, built from the ticked assets.
+const PLAN_STEPS = {
+  email:[{day:0,icon:"📧",what:"Send the announcement email",who:"To all customers"}],
+  linkedin:[{day:1,icon:"💼",what:"Post the LinkedIn announcement",who:"From your company page"},
+            {day:9,icon:"💼",what:"Post a follow-up",who:"Share a first result or a short demo clip"}],
+  banner:[{day:0,icon:"🖼",what:"Switch on the in-app banner",who:"Keep it live for 2-4 weeks",span:28}],
+  checklist:[{day:3,icon:"🌐",what:"Add Screen to your website",who:"From the 30-day checklist"},
+             {day:14,icon:"🎬",what:"Share a demo with clients",who:"From the 30-day checklist"},
+             {day:28,icon:"🎤",what:"Host a client webinar",who:"Explain, demo, answer questions"}]
+};
+function planHTML(kit,picks){
+  const items = picks.flatMap(asset => (PLAN_STEPS[asset] || []).map(step => ({...step,asset})));
+  if (!items.length) return '<p class="sub">Tick an asset to see your launch plan.</p>';
+  const start = parseDay(launchDay(kit));
+  const day = n => { const d = new Date(start); d.setDate(d.getDate()+n); return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); };
+  const weeks = [["Launch week",0,6],["Week 2",7,13],["Week 3",14,20],["Week 4",21,30]];
+  return '<div class="plan-head"><div><h3>Your launch plan</h3><p class="sub">An example of how to use your assets in the first month. Launch day: '+esc(day(0))+'. You can change it in the checklist.</p></div></div>'+
+    '<div class="plan-weeks">'+weeks.map(([name,from,to]) => {
+      const here = items.filter(i => i.day >= from && i.day <= to).sort((a,b) => a.day-b.day);
+      const live = items.filter(i => i.span && i.day < from && i.day+i.span >= from);
+      return '<div class="plan-week"><h4>'+name+'</h4>'+
+        here.map(i => '<div class="plan-item"><span class="plan-icon" aria-hidden="true">'+i.icon+'</span><div><small>'+esc(day(i.day))+'</small><strong>'+esc(i.what)+'</strong><small>'+esc(i.who)+'</small></div></div>').join("")+
+        live.map(i => '<div class="plan-item is-live"><span class="plan-icon" aria-hidden="true">'+i.icon+'</span><div><strong>Banner still live</strong></div></div>').join("")+
+        (here.length || live.length ? "" : '<p class="sub plan-empty">Nothing planned</p>')+'</div>';
+    }).join("")+'</div>';
+}
+async function pickContinue(){
+  const picks = (page.picks || []).slice();
+  if (!picks.length) return;
+  await useCurrent(["kits"],(data,k) => { k.picked = assets.filter(asset => picks.includes(asset)); });
+  const kit = accept(page.id,page.key);
+  if (kit) showStep(3,kit,true);
+}
+
+// Step 3: review and edit.
+let editTimer;
+function readParts(asset){
+  const out = {};
+  view.querySelectorAll('[data-edit^="'+asset+'."]').forEach(el => { out[el.dataset.edit.split(".")[1]] = el.value; });
+  return out;
+}
+function isEdited(kit,asset){
+  return asset === "checklist" ? !!(kit.launchDate || Object.keys(kit.checklist || {}).length) : !!(kit.edits && kit.edits[asset]);
+}
+function setEditedUI(asset,edited){
+  const tag = view.querySelector('[data-state="'+asset+'"]'), reset = view.querySelector('[data-do="reset-asset"][data-asset="'+asset+'"]');
+  if (tag) tag.textContent = edited ? "Edited" : "Template";
+  if (reset) reset.disabled = !edited;
+}
+function showWarn(asset){
+  const el = view.querySelector('[data-warn="'+asset+'"]');
+  if (!el) return;
+  const list = page.issues[asset] || [];
+  el.hidden = !list.length;
+  el.textContent = list.length ? "Cannot approve yet. Fix this: "+list.join("; ")+"." : "";
+}
+function refreshApprove(){
+  const kit = accept(page.id,page.key);
+  if (!kit || !$("approve-btn")) return;
+  const bad = Object.entries(page.issues).filter(([,list]) => list.length).map(([asset]) => tabLabels[asset]);
+  $("approve-btn").disabled = bad.length > 0;
+  $("approve-btn").textContent = kit.approvedAt ? "Approve again" : "Approve kit";
+  $("approve-msg").textContent = bad.length ? "Fix the warning first: "+bad.join(", ")+"." : "All good. Approve to get your final kit.";
+  view.querySelectorAll("[data-flag]").forEach(el => { el.textContent = (page.issues[el.dataset.flag] || []).length ? " !" : ""; });
+}
+function livePreview(asset){
+  const kit = accept(page.id,page.key);
+  if (!kit) return;
+  const p = withProfile(partner(page.id),kit.profile), b = kit.brand, parts = readParts(asset);
+  page.issues[asset] = issuesFor(asset,parts,page.id);
+  const box = $("live-"+asset);
+  if (box){
+    const open = box.querySelector("details")?.open;
+    box.innerHTML = previewHTML(asset,p,kit,b,parts);
+    if (open && box.querySelector("details")) box.querySelector("details").open = true;
+  }
+  if (asset === "linkedin" && $("count-linkedin")){
+    const length = linkedinLength(compose("linkedin",parts,b,tracked(linksFor(page.id,"linkedin")[0])));
+    $("count-linkedin").textContent = length+" / 1,300";
+    $("count-linkedin").className = "mono "+(length > 1300 ? "bad" : length >= 1200 ? "warn" : "muted");
+  }
+  const base = templateParts(asset,p,kit,b);
+  setEditedUI(asset,Object.keys(base).some(key => parts[key] !== base[key]));
+  showWarn(asset);
+  refreshApprove();
+}
+function editInput(el){
+  const asset = el.dataset.edit.split(".")[0];
+  livePreview(asset);
+  page.pending.add(asset);
+  clearTimeout(editTimer);
+  editTimer = setTimeout(flushEdits,400);
+}
+async function flushEdits(){
+  clearTimeout(editTimer);
+  const at = page;
+  if (!at || at.kind !== "p" || !at.pending || !at.pending.size) return;
+  const edits = {};
+  for (const asset of at.pending){
+    const parts = readParts(asset);
+    if (Object.keys(parts).length) edits[asset] = parts;
+  }
+  at.pending.clear();
+  if (!Object.keys(edits).length) return;
+  await useCurrent(["kits"],(data,k) => {
+    const p = withProfile(partner(at.id,data),k.profile);
+    k.edits ||= {};
+    for (const [asset,parts] of Object.entries(edits)){
+      const base = templateParts(asset,p,k,k.brand);
+      if (Object.keys(base).every(key => parts[key] === base[key])) delete k.edits[asset];
+      else k.edits[asset] = parts;
+    }
+    if (!Object.keys(k.edits).length) delete k.edits;
+  },at);
+}
+function partnerClicks(kit,asset){
+  return report(kit.partnerId).clicks.filter(e => e.asset === asset && !e.simulated).length;
+}
+function finalFor(kit,asset,value){
+  const r = resolveLink(linksFor(kit.partnerId,asset)[0]);
+  const target = safeTarget(value || (kit.destinations || {})[asset] || kit.brand.ctaUrl);
+  if (!r || !target) return "";
+  const url = new URL(target);
+  for (const [key,val] of Object.entries(r.params)) url.searchParams.set(key,val);
+  return url.href;
+}
+function trackedBox(kit,asset){
+  const id = linksFor(kit.partnerId,asset)[0], dest = (kit.destinations || {})[asset] || "", r = resolveLink(id);
+  const main = kit.brand.ctaUrl;
+  return '<div class="track-box"><div class="stack compact"><strong>🔗 Link for this '+esc({email:"email",linkedin:"LinkedIn post",banner:"banner"}[asset])+'</strong>'+
+    '<label>Where should people go? <small>'+(main ? 'Leave empty to use your main page.' : 'Paste the page this '+esc({email:"email",linkedin:"LinkedIn post",banner:"banner"}[asset])+' should open.')+'</small>'+
+    '<input type="url" data-dest="'+asset+'" maxlength="2048" value="'+esc(dest)+'" placeholder="'+esc(main || "https://yourcompany.com/eqo-screen")+'"></label>'+
+    '<p class="bad" data-dest-error="'+asset+'" hidden></p>'+
+    '<div class="utm-chips"><small>We add:</small> '+Object.entries(r ? r.params : {}).map(([k,v]) => '<span class="tag">'+esc(k)+'='+esc(v)+'</span>').join(" ")+'</div>'+
+    '<small>Opens: <span data-final="'+asset+'">'+esc(finalFor(kit,asset) || "add a page above")+'</span></small>'+
+    '<small><strong>Use this link</strong> in your '+esc({email:"email",linkedin:"LinkedIn post",banner:"banner"}[asset])+'. It counts every click, then opens the page above:</small>'+
+    '<code>'+esc(tracked(id))+'</code></div><button type="button" data-do="copy-tracked" data-link="'+esc(id)+'">Copy link</button></div>';
+}
+function trackedSummary(kit){
+  const picked = kit.approval.picked.filter(asset => asset !== "checklist");
+  if (!picked.length) return "";
+  return '<div class="ty-track"><strong>Your tracked links</strong>'+
+    '<p class="sub">Use these links in your email, post and banner. Every click is counted, so you can see which asset works best. Check back here after launch.</p>'+
+    '<div class="tablewrap"><table class="events"><thead><tr><th>Asset</th><th>Opens</th><th>Clicks so far</th><th></th></tr></thead><tbody>'+
+    picked.map(asset => '<tr><td>'+esc(titles[asset])+'</td><td><small>'+esc(safeTarget((kit.destinations || {})[asset] || kit.brand.ctaUrl) || "your page")+'</small></td><td><strong>'+partnerClicks(kit,asset)+'</strong></td><td><button type="button" data-do="copy-tracked" data-link="'+esc(linksFor(kit.partnerId,asset)[0])+'">Copy link</button></td></tr>').join("")+
+    '</tbody></table></div></div>';
+}
+function assetCard(asset,p,kit,b,parts){
+  const warn = '<p class="bad" role="alert" data-warn="'+asset+'" hidden></p>';
+  const edited = isEdited(kit,asset);
+  const head = '<div class="title-row"><h3>'+esc(titles[asset])+'</h3><div class="tools"><span class="tag" data-state="'+asset+'">'+(edited ? "Edited" : "Template")+'</span>'+
+    sourceLink(assetCatalog[asset].url,assetCatalog[asset].source)+
+    '<button type="button" data-do="reset-asset" data-asset="'+asset+'"'+(edited ? "" : " disabled")+'>Reset to template</button></div></div>';
+  let body;
+  if (asset === "email"){
+    body = '<div class="editor"><div class="stack compact"><label>Subject<input data-edit="email.subject" maxlength="200" value="'+esc(parts.subject)+'"></label>'+
+      '<label>Message<textarea data-edit="email.body" rows="20" maxlength="5000">'+esc(parts.body)+'</textarea></label>'+
+      '<p class="sub">Keep the line “See the shortlist: [link]”. It becomes your button.</p>'+warn+'</div>'+
+      '<div class="stack compact"><h4>Preview</h4><div id="live-email">'+previewHTML(asset,p,kit,b,parts)+'</div></div></div>';
+  } else if (asset === "linkedin"){
+    body = '<div class="editor"><div class="stack compact"><label>Caption<textarea data-edit="linkedin.caption" rows="16" maxlength="3000">'+esc(parts.caption)+'</textarea></label>'+
+      '<div id="count-linkedin" class="mono muted"></div><p class="sub">“[link]” becomes your tracked link.</p>'+warn+'</div>'+
+      '<div class="stack compact"><h4>Preview</h4><div id="live-linkedin">'+previewHTML(asset,p,kit,b,parts)+'</div></div></div>';
+  } else if (asset === "banner"){
+    body = '<div class="stack compact"><div class="grid"><label>Headline<input data-edit="banner.headline" maxlength="70" value="'+esc(parts.headline)+'"></label>'+
+      '<label>Sub-line<input data-edit="banner.sub" maxlength="90" value="'+esc(parts.sub)+'"></label></div>'+
+      '<div class="grid"><label>Button text<input data-edit="banner.button" maxlength="28" value="'+esc(parts.button)+'"></label>'+
+      '<label>Style<select data-edit="banner.style">'+Object.entries(BANNER_STYLES).map(([key,v]) => '<option value="'+key+'"'+(key === (parts.style || DEFAULT_BANNER_STYLE) ? " selected" : "")+'>'+v.label+'</option>').join("")+'</select></label></div>'+
+      '<p class="sub">Put *asterisks* around the word you want in script, like *ranked*.</p>'+warn+
+      '<div id="live-banner" class="stack compact">'+previewHTML(asset,p,kit,b,parts)+'</div><p class="sub">1875 × 417 px. Smaller sizes come with the download.</p></div>';
+  } else {
+    body = '<div class="stack compact"><label class="date-pick">Launch date<input type="date" id="launch-date" value="'+esc(launchDay(kit))+'"></label>'+
+      '<p class="sub">Change the date and every due date moves. Tick tasks as you finish them.</p><div id="check-list">'+checklistPreview(kit)+'</div></div>';
+  }
+  if (asset !== "checklist") body += trackedBox(kit,asset);
+  return '<article class="card asset stack scroll-mark" id="asset-'+asset+'"'+(asset === page.asset ? "" : " hidden")+'>'+head+body+'</article>';
+}
+function renderStep3(kit){
+  const p = withProfile(partner(kit.partnerId),kit.profile), b = kit.brand, picked = pickedKeys(kit);
+  if (!picked.includes(page.asset)) page.asset = picked[0];
+  page.issues = {};
+  page.pending = new Set();
+  const cards = picked.map(asset => {
+    const parts = currentParts(asset,p,kit,b);
+    page.issues[asset] = asset === "checklist" ? [] : issuesFor(asset,parts,kit.partnerId);
+    return assetCard(asset,p,kit,b,parts);
+  }).join("");
+  $("step-3").innerHTML = '<div><h3 id="review-heading" tabindex="-1" data-focus>Check and edit</h3><p class="sub">Small edits only. Changes save as you type.</p></div>'+
+    '<nav class="asset-nav" aria-label="Your assets">'+picked.map(asset => '<button type="button" data-asset-tab="'+asset+'" aria-pressed="'+(asset === page.asset)+'">'+tabLabels[asset]+'<span data-flag="'+asset+'"></span></button>').join("")+'</nav>'+
+    '<div class="stack" id="asset-list">'+cards+'</div>'+
+    '<div class="card approve-bar"><div><strong>Ready?</strong><p class="sub" id="approve-msg"></p></div><button type="button" class="neutral-primary" id="approve-btn" data-do="approve">Approve kit</button></div>';
+  for (const asset of picked){
+    showWarn(asset);
+    if (asset === "linkedin") livePreview("linkedin");
+  }
+  refreshApprove();
+}
+async function resetAsset(asset){
+  const at = page;
+  at.pending?.delete(asset);
+  await useCurrent(["kits"],(data,k) => {
+    if (k.edits){
+      delete k.edits[asset];
+      if (!Object.keys(k.edits).length) delete k.edits;
+    }
+    if (asset === "checklist"){ delete k.checklist; delete k.launchDate; }
+  },at);
+  const kit = accept(at.id,at.key);
+  if (page === at && kit && page.step === 3){ renderStep3(kit); page.sig = sigOf(kit); notify("Back to the template"); }
+}
+async function setLaunchDate(value){
+  const at = page;
+  if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  await useCurrent(["kits"],(data,k) => { if (value) k.launchDate = value; else delete k.launchDate; },at);
+  const kit = accept(at.id,at.key);
+  if (page === at && kit && $("check-list")){
+    $("check-list").innerHTML = checklistPreview(kit);
+    setEditedUI("checklist",isEdited(kit,"checklist"));
+  }
+}
+function snapshotKit(k,p){
+  const b = k.brand, picked = pickedKeys(k);
+  const out = {at:new Date().toISOString(),picked,
+    brand:{name:b.name,productName:b.productName,color:b.color,ctaUrl:b.ctaUrl,logo:b.logoDataUrl ? b.logoDataUrl.length : 0}};
+  if (picked.includes("email")){ const x = currentParts("email",p,k,b); out.email = {subject:x.subject,body:x.body}; }
+  if (picked.includes("linkedin")) out.linkedin = {caption:currentParts("linkedin",p,k,b).caption};
+  if (picked.includes("banner")){ const x = currentParts("banner",p,k,b); out.banner = {headline:x.headline,sub:x.sub,button:x.button,style:x.style}; }
+  if (picked.includes("checklist")) out.checklist = {launchDate:launchDay(k),items:checklist.map((item,i) => ({
+    i,group:item.group,task:item.task,owner:item.owner,kpi:item.kpi,day:item.day,date:isoDay(dueDay(k,item.day)),done:!!(k.checklist || {})[i]}))};
+  return out;
+}
+function approvalStale(kit){
+  if (!kit.approval) return false;
+  const norm = value => JSON.stringify({...value,at:0,checklist:value.checklist && {...value.checklist,items:value.checklist.items.map(({done,...rest}) => rest)}});
+  return norm(snapshotKit(kit,withProfile(partner(kit.partnerId),kit.profile))) !== norm(kit.approval);
+}
+async function approveKit(){
+  await flushEdits();
+  const at = page;
+  const ok = await useCurrent(["kits","events"],(data,k,id) => {
+    if (!k.profile || !pickedKeys(k).length) return false;
+    const p = withProfile(partner(id,data),k.profile);
+    for (const asset of pickedKeys(k)){
+      if (asset !== "checklist" && issuesFor(asset,currentParts(asset,p,k,k.brand),id).length) return false;
+    }
+    k.approval = snapshotKit(k,p);
+    k.approvedAt = k.approval.at;
+    promote(k,"live");
+    event(data,id,"kit_approved");
+    return true;
+  },at);
+  if (!ok){ notify("Fix the warnings first."); return; }
+  const kit = accept(at.id,at.key);
+  if (page === at && kit){ showStep(4,kit,true); if (!liveNotion.on) notify("Kit approved"); }
+  syncKit(at.id,at.key);
+}
+
+// Step 4: approved. A Notion-style kit page.
+function notionBlocks(text,id){
+  return text.split(/\n{2,}/).map(par => {
+    const lines = par.split("\n");
+    if (lines.every(line => line.startsWith("• "))) return '<ul>'+lines.map(line => '<li>'+richCopy(line.slice(2),false)+'</li>').join("")+'</ul>';
+    return '<p>'+lines.map(line => line.startsWith("See the shortlist: ") ? '<a href="'+esc(tracked(id))+'"'+tabLink()+'>See the shortlist</a>' : richCopy(line,false)).join("<br>")+'</p>';
+  }).join("");
+}
+function approvedBrand(kit){
+  const a = kit.approval;
+  return {...kit.brand,name:a.brand.name,productName:a.brand.productName,color:a.brand.color,ctaUrl:a.brand.ctaUrl};
+}
+function kitPageHTML(kit){
+  const a = kit.approval, ab = approvedBrand(kit);
+  const dl = (what,label,primary) => '<button type="button"'+(primary ? ' class="neutral-primary"' : "")+' data-do="kit-download" data-what="'+what+'">'+esc(label)+'</button>';
+  const sections = a.picked.map(asset => {
+    const id = linksFor(kit.partnerId,asset)[0];
+    if (asset === "email") return '<h2>'+esc(titles.email)+'</h2><p><strong>Subject:</strong> '+esc(a.email.subject)+'</p>'+
+      '<div class="notion-text">'+notionBlocks(a.email.body,id)+'</div><div class="tools">'+dl("email-html","Download .html",true)+dl("email-txt","Download .txt")+'</div>';
+    if (asset === "banner") return '<h2>'+esc(titles.banner)+'</h2><div id="kit-banner" class="notion-image">'+bannerSVG(withProfile(partner(kit.partnerId),kit.profile),ab,sizes[0],a.banner)+'</div>'+
+      '<p class="sub">1875 × 417 px PNG. More sizes below.</p><div class="tools">'+sizes.map((size,i) => dl("banner:"+size,"PNG "+size.replace("x"," × "),i === 0)).join("")+
+      '<button type="button" data-do="copy-tracked" data-link="'+encodeLink({partnerId:kit.partnerId,asset:"banner",channel:"banner",variant:sizes[0]})+'">Copy tracked link</button></div>';
+    if (asset === "linkedin") return '<h2>'+esc(titles.linkedin)+'</h2><div class="notion-text">'+notionBlocks(a.linkedin.caption,id)+'</div><div class="notion-image">'+bannerSVG(withProfile(partner(kit.partnerId),kit.profile),ab,LI_SIZE,a.banner || currentParts("banner",withProfile(partner(kit.partnerId),kit.profile),kit,ab))+'</div><p class="sub">Post image, 1200 × 627 px (LinkedIn’s size for post images).</p><div class="tools">'+dl("linkedin-png","Download image PNG",true)+dl("linkedin-txt","Download text .txt")+'</div>';
+    return '<h2>'+esc(titles.checklist)+'</h2><p class="sub">Launch date '+date(parseDay(a.checklist.launchDate))+'</p>'+
+      ["Awareness","Enablement","Adoption"].map(group => '<h3>'+group+'</h3>'+a.checklist.items.filter(item => item.group === group).map(item =>
+        '<div class="todo"><input type="checkbox" disabled'+(item.done ? " checked" : "")+' aria-label="'+esc(item.task)+'"><span>'+esc(item.task)+' <span class="mention">'+date(parseDay(item.date))+'</span></span></div>').join("")).join("")+
+      '<div class="tools">'+dl("checklist-txt","Download .txt",true)+dl("checklist-csv","Download .csv")+'</div>';
+  }).join("");
+  return '<article class="notion kit-page"><div class="notion-crumb">Your deliverables · '+esc(a.brand.name)+'</div>'+
+    '<div class="notion-head"><span class="notion-icon" aria-hidden="true"></span><h1 class="notion-title">'+esc(a.brand.name)+' · EQO Screen launch kit</h1></div>'+
+    '<dl class="notion-props"><dt>Status</dt><dd><span class="tag">Approved</span></dd><dt>Partner</dt><dd>'+esc(a.brand.name)+'</dd><dt>Platform</dt><dd>'+esc(kit.profile.type)+'</dd>'+
+    '<dt>Screen name</dt><dd>'+esc(a.brand.productName)+'</dd><dt>Brand colour</dt><dd>'+swatch(a.brand.color)+'</dd><dt>Approved</dt><dd>'+dateTime(a.at)+'</dd>'+
+    '<dt>Assets</dt><dd>'+a.picked.map(asset => '<span class="tag">'+esc(titles[asset])+'</span>').join(" ")+'</dd></dl>'+sections+'</article>';
+}
+// Step 4: one thank-you page. Two Notion links, then a way to reach Islam.
+const CONTACT_EMAIL = "islam-elsaid@outlook.com";
+function thankYouHTML(kit,stale){
+  const s = notionSync[kit.partnerId+":kit"], b = kit.approval.brand, live = connected || liveNotion.on;
+  const card = (icon,title,text,url,waiting) => url ?
+    '<a class="ty-card" href="'+esc(url)+'" target="_blank" rel="noopener"><span class="ty-icon" aria-hidden="true">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(text)+'</small><span class="ty-go">Open in Notion →</span></a>' :
+    '<div class="ty-card is-waiting"><span class="ty-icon" aria-hidden="true">'+icon+'</span><strong>'+esc(title)+'</strong><small>'+esc(text)+'</small><span class="ty-go">'+esc(waiting)+'</span></div>';
+  return '<section class="ty">'+
+    '<div class="ty-check" aria-hidden="true">✓</div>'+
+    '<h2 id="approved-heading" tabindex="-1" data-focus>Thank you, '+esc(b.name)+'!</h2>'+
+    '<p class="ty-lead">Your EQO Screen launch kit is ready. Find everything in your two Notion pages.</p>'+
+    '<div class="ty-cards">'+
+      card("📝","1. Your brand submission","The details and logo you shared.",projectURL(kit),notionSync[kit.partnerId+":brief"]?.state === "error" ? "Not saved to Notion yet" : "Saving to Notion…")+
+      card("🚀","2. Your launch kit","Email, banner, LinkedIn post and 30-day checklist. Ready to use.",deliverablesURL(kit),s?.state === "error" ? "Not saved to Notion yet" : "Creating in Notion…")+
+    '</div>'+
+    trackedSummary(kit)+
+    (s?.state === "error" ? '<p class="bad">Notion: '+esc(s.error)+'</p>' : "")+
+    (live ? "" : '<p class="sub">Demo mode: Notion isn’t connected, so these open sample pages.</p>')+
+    (stale ? '<p class="note sub">You changed something after approving. Approve again to update your kit.</p>' : "")+
+    '<div class="ty-help"><strong>Need anything else?</strong><p>More assets, a different size, or help with your launch? Get in touch with Islam, your VONQ partner marketing manager.</p>'+
+      '<div class="tools"><a class="action ty-primary" href="mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(b.name+" · EQO Screen launch kit")+'">Email Islam</a>'+
+      '<a class="action" href="https://hapisupport.vonq.com/hc/en-us/requests/new" target="_blank" rel="noopener">Raise a ticket</a>'+
+      '<button type="button" data-partner-step="3">Make changes</button></div></div>'+
+    '<details class="disclosure ty-files"><summary>Prefer to download the files here?</summary>'+kitPageHTML(kit)+'</details>'+
+  '</section>';
+}
+async function renderStep4(kit){
+  const token4 = page.r4 = (page.r4 || 0)+1;
+  if (!kit.approval){ $("step-4").innerHTML = '<p class="sub" data-focus tabindex="-1">Approve your kit in step 3 first.</p>'; return; }
+  const stale = approvalStale(kit);
+  $("step-4").innerHTML = thankYouHTML(kit,stale);
+  // Kits approved before Notion was connected: create the missing pages now.
+  if (liveNotion.on && page.key){
+    if (!kit.liveBriefURL && !notionSync[kit.partnerId+":brief"]) syncBrief(kit.partnerId,page.key);
+    if (!kit.liveKitURL && !notionSync[kit.partnerId+":kit"]) syncKit(kit.partnerId,page.key);
+  }
+  if (!kit.approval.picked.includes("banner")) return;
+  try {
+    const png = await bannerPNG(withProfile(partner(kit.partnerId),kit.profile),approvedBrand(kit),sizes[0],kit.approval.banner);
+    const url = await blobDataURL(png.blob);
+    const box = $("kit-banner");
+    if (page.r4 === token4 && box) box.innerHTML = '<img src="'+url+'" width="1875" height="417" alt="'+esc(kit.approval.banner.headline)+' banner">';
+  } catch (error) {}
+}
+const csvCell = value => '"'+String(value).replace(/"/g,'""')+'"';
+async function kitDownload(what){
+  const at = page, kit = accept(at.id,at.key);
+  if (!kit?.approval) return;
+  const a = kit.approval, ab = approvedBrand(kit), p = withProfile(partner(at.id),kit.profile);
+  const slug = "partner-"+at.id.toLowerCase(), link = asset => linksFor(at.id,asset)[0];
+  const text = (type,body) => new Blob([body],{type});
+  let id;
+  try {
+    if (what === "email-html" || what === "email-txt"){
+      id = link("email");
+      const body = compose("email",a.email,ab,tracked(id));
+      if (what === "email-html"){
+        let hero = "";
+        try { hero = await blobDataURL((await bannerPNG(p,ab,sizes[0],a.banner || currentParts("banner",p,kit,ab))).blob); } catch (error) {}
+        download(text("text/html;charset=utf-8",brandedDocument("email",body,ab,id,hero)),slug+"-email.html");
+      }
+      else download(text("text/plain;charset=utf-8",body),slug+"-email.txt");
+    } else if (what === "linkedin-png"){
+      id = link("linkedin");
+      download((await bannerPNG(p,ab,LI_SIZE,a.banner || currentParts("banner",p,kit,ab))).blob,slug+"-linkedin-1200x627.png");
+    } else if (what === "linkedin-txt"){
+      id = link("linkedin");
+      download(text("text/plain;charset=utf-8",compose("linkedin",a.linkedin,ab,tracked(id))),slug+"-linkedin.txt");
+    } else if (what.startsWith("banner:")){
+      const size = what.slice(7);
+      if (!sizes.includes(size)) return;
+      id = encodeLink({partnerId:at.id,asset:"banner",channel:"banner",variant:size});
+      const png = await bannerPNG(p,ab,size,a.banner);
+      download(png.blob,slug+"-banner-"+size+".png");
+      if (png.fallback) notify("PNG downloaded with the wordmark because the logo could not be exported.");
+    } else if (what === "checklist-txt" || what === "checklist-csv"){
+      id = link("checklist");
+      const items = a.checklist.items;
+      if (what === "checklist-txt"){
+        const lines = ["30-day launch checklist for "+ab.productName,"Launch date: "+date(parseDay(a.checklist.launchDate)),""];
+        for (const group of ["Awareness","Enablement","Adoption"]){
+          lines.push(group);
+          for (const item of items.filter(row => row.group === group)) lines.push((item.done ? "[x] " : "[ ] ")+item.task+" | "+item.owner+" | "+date(parseDay(item.date))+" | KPI: "+item.kpi);
+          lines.push("");
+        }
+        lines.push("See the shortlist: "+tracked(id));
+        download(text("text/plain;charset=utf-8",lines.join("\n")),slug+"-checklist.txt");
+      } else {
+        const rows = [["Group","Task","Owner","Due date","Done","KPI"],...items.map(item => [item.group,item.task,item.owner,item.date,item.done ? "yes" : "no",item.kpi])];
+        download(text("text/csv;charset=utf-8",rows.map(row => row.map(csvCell).join(",")).join("\r\n")+"\r\n"),slug+"-checklist.csv");
+      }
+    } else return;
+    if (page === at) await logAsset(id,"asset_downloaded");
+    notify("Downloaded");
+  } catch (error){ notify("The download could not be created."); }
+}
+
+function effectiveDark(){
+  const current = document.documentElement.dataset.theme;
+  return current === "dark";
+}
+function themeUI(){
+  $("theme").textContent = effectiveDark() ? "Light theme" : "Dark theme";
+  $("theme").setAttribute("aria-pressed",String(effectiveDark()));
+  $("presenter").setAttribute("aria-pressed",String(document.body.classList.contains("presenter")));
+  if ($("partner-view")) applyAccent($("partner-view"),$("partner-view").style.getPropertyValue("--accent") || "#0E6B72");
+  if ($("asset-preview-dialog")?.open) refreshSetupPreview(partner(selected),state.kits[selected],$("asset-preview-dialog").dataset.asset);
+  if ($("landing-page") && page.result) applyAccent($("landing-page"),page.result.kit.brand.color);
+}
+
+function notify(text){
+  $("announce").textContent = "";
+  requestAnimationFrame(() => { $("announce").textContent = text; });
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; },2600);
+}
+async function clipboard(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch (error){
+    const box = document.createElement("textarea");
+    const focus = document.activeElement;
+    box.value = text;
+    box.setAttribute("readonly","");
+    box.className = "sr";
+    document.body.append(box);
+    box.select();
+    let success = false;
+    try { success = document.execCommand("copy"); } catch (fallbackError) {}
+    box.remove();
+    if (focus) focus.focus({preventScroll:true});
+    if (!success){ notify("Clipboard is unavailable. Select the text or link to copy it."); return false; }
+  }
+  notify("Copied");
+  return true;
+}
+function download(blob,name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1500);
+}
+function jsonExport(){
+  state = storedState();
+  download(new Blob([JSON.stringify(state,null,2)+"\n"],{type:"application/json"}),"partner-launch-kit.json");
+  notify("Demo exported");
+}
+
+function missing(text,detail){
+  view.innerHTML = '<section class="card stack landing"><h2>'+esc(text)+'</h2><p>'+esc(detail)+'</p>'+
+    (connectedPartner ? "" : '<div><a href="#/vonq">Open the VONQ dashboard</a></div>')+'</section>';
+}
+function trackingTable(params){
+  return '<table><caption class="sr">Tracking parameters</caption><tbody>'+Object.entries(params).map(([key,value]) =>
+    '<tr><th scope="row" class="mono">'+esc(key)+'</th><td>'+esc(value)+'</td></tr>').join("")+'</tbody></table>';
+}
+function landing(result, query){
+  if (!result){
+    const params = {};
+    for (const key of ["utm_source","utm_medium","utm_campaign","utm_content"]){
+      if (query.has(key)) params[key] = query.get(key);
+    }
+    view.innerHTML = '<section class="card stack landing"><p class="eyebrow">Landing page stub</p>'+
+      '<h2>You are on the partner\'s landing page (stub)</h2><p>This is the generic destination for a kit with no CTA URL.</p>'+
+      (Object.keys(params).length ? trackingTable(params) : "")+'<div><a href="#/vonq">Back to dashboard</a></div></section>';
+    return;
+  }
+  const b = result.kit.brand;
+  view.innerHTML = '<section class="card stack landing" id="landing-page"><div>'+wordmark(b,"landing-logo")+'<p class="sub">'+esc(b.productName)+'</p></div>'+
+    '<h2>You are on the partner\'s landing page (stub)</h2>'+
+    trackingTable(result.params)+
+    '<div><h3>Final URL</h3><p class="code">'+esc(result.finalURL)+'</p></div>'+
+    '<p>In real life the visitor would now be on the partner\'s page.</p>'+
+    '<div class="tools"><a class="action" href="'+esc(result.finalURL)+'"'+(result.target ? ' target="_blank" rel="noopener"' : "")+'>Open final URL</a>'+
+    '<a class="action" href="'+esc(partnerHref(result.kit))+'">Back to kit</a></div></section>';
+  applyAccent($("landing-page"),b.color);
+}
+function accept(id,key){
+  const kit = state.kits[id];
+  return kit && kit.token === key ? kit : null;
+}
+function updateRemote(){
+  if (blocked) return;
+  state = storedState();
+  if (!page) return;
+  if (page.kind === "vonq") refreshPMM();
+  if (page.kind === "p"){
+    const kit = accept(page.id,page.key);
+    if (!kit){ missing("This kit link is no longer available","Ask the PMM for a current partner link."); return; }
+    if (!$("brand-form")){
+      draft = copy(kit.brand);
+      draftProfile = copy(kit.profile || defaultProfile(partner(kit.partnerId)));
+      overrides = null;
+      partnerShell(kit);
+      showStep(page.step || kitReach(kit),kit);
+    }
+    const profile = kit.profile || defaultProfile(partner(kit.partnerId));
+    if (!overrides && (JSON.stringify(kit.brand) !== JSON.stringify(draft) || JSON.stringify(profile) !== JSON.stringify(draftProfile))){
+      draft = copy(kit.brand);
+      draftProfile = copy(profile);
+      syncFields(draft,draftProfile);
+    }
+    partnerAssets(partner(page.id),kit);
+    refreshStep(kit);
+  }
+}
+async function useCurrent(fields,fn, pageAtAction = page){
+  const result = await change(fields, data => {
+    const kit = data.kits[pageAtAction.id];
+    if (!kit || kit.token !== pageAtAction.key) return false;
+    return fn(data,kit,pageAtAction.id);
+  });
+  if (result !== false && pageAtAction === page && page.kind === "p"){
+    const kit = accept(page.id,page.key);
+    if (kit) page.sig = sigOf(kit);
+  }
+  return result;
+}
+const openedKeys = new Set();
+let pendingScroll = false;
+let routeVersion = 0;
+async function route(){
+  const version = ++routeVersion;
+  const logos = [...new Set(Object.values(state?.kits || {}).map(k => k.brand?.logoDataUrl).filter(Boolean))].filter(src => !logoInfo.has(src));
+  if (logos.length){ await Promise.all(logos.map(prepareLogo)); if (version !== routeVersion) return; }
+  const hash = location.hash.slice(1);
+  if (!hash){
+    if (!connectedPartner){ location.replace("#/vonq"); return; }
+    missing("Open your partner invitation","Use the full link provided by VONQ.");
+    return;
+  }
+  const queryStart = hash.indexOf("?");
+  const path = queryStart === -1 ? hash : hash.slice(0,queryStart);
+  const query = new URLSearchParams(queryStart === -1 ? "" : hash.slice(queryStart+1));
+  clearTimeout(previewTimer);
+  logoRevision++;
+  logoBusy = false;
+  logoIssue = "";
+  $("claims-chip").hidden = path !== "/vonq";
+  if (connected && ((connectedPartner && !/^\/p\/[A-L]$/.test(path)) || (connectedOwner && path !== "/vonq"))){
+    page = {kind:"error"};
+    missing("This link is unavailable","Use the partner invitation or your owner login.");
+    return;
+  }
+  if (connected){
+    remoteRevision = -1;
+    state = {schemaVersion:1,partners:[],kits:{},events:[]};
+    try { await fetchSnapshot(); } catch (error) {}
+    if (version !== routeVersion) return;
+    if (remoteRevision < 0){ page = {kind:"error"}; missing("This link is unavailable","Check your invitation or owner login."); return; }
+  } else state = storedState();
+
+  document.body.classList.toggle("partner-mode",/^\/p\/|^\/partner$/.test(path));
+  if (path === "/partner" && !connected){
+    const id = partner(selected) ? selected : "G";
+    if (!state.kits[id]) await change(["kits","events"], data => ensureKit(data,id));
+    if (version !== routeVersion) return;
+    location.replace("#/p/"+id+"?k="+state.kits[id].token);
+    return;
+  }
+  if (path === "/vonq"){
+    const id = query.get("new");
+    if (query.has("new")){
+      if (partner(id)){
+        selected = id;
+        if (!state.kits[id]) await change(["kits","events"], data => ensureKit(data,id));
+        if (version !== routeVersion) return;
+        pendingScroll = true;
+      }
+      location.replace("#/vonq");
+      return;
+    }
+    page = {kind:"vonq"};
+    if (!partner(selected)) selected = "G";
+    pmmShell();
+    select(selected);
+    if (pendingScroll){
+      pendingScroll = false;
+      $("asset-picker").scrollIntoView({block:"nearest"});
+      $("asset-picker").focus({preventScroll:true});
+    }
+    return;
+  }
+  const pRoute = /^\/p\/([A-L])$/.exec(path);
+  if (pRoute){
+    const id = pRoute[1], key = query.get("k");
+    const kit = accept(id,key);
+    if (!kit){ page = {kind:"error"}; missing("This kit link is invalid","Ask the PMM for a current partner link. The kit must be available in this browser and origin."); return; }
+    const demo = !connected && query.get("step") === "brief";
+    const asked = Number(query.get("step"));
+    const step = demo ? 1 : asked >= 1 && asked <= 4 ? asked : kitReach(kit);
+    const pageHere = page = {kind:"p",id,key,demo,asset:query.get("asset"),step,picks:null,issues:{},pending:new Set(),r4:0,sig:"",back:null};
+    draft = copy(kit.brand);
+    draftProfile = copy(kit.profile || defaultProfile(partner(kit.partnerId)));
+    overrides = null;
+    partnerShell(kit);
+    partnerAssets(partner(id),kit);
+    showStep(step,kit,true);
+    if (!openedKeys.has(key)){
+      openedKeys.add(key);
+      const saved = await useCurrent(["kits","events"],(data,k) => {
+        event(data,id,"kit_opened");
+        promote(k,"opened");
+      },pageHere);
+      if (saved === false) openedKeys.delete(key);
+    }
+    return;
+  }
+  if (path.startsWith("/go/")){
+    const id = path.slice(4), result = resolveLink(id);
+    if (!result){
+      page = {kind:"error"}; missing("Link not recognised","Ask the partner for a current tracked link."); return;
+    }
+    page = {kind:"go",result};
+    const rendered = await change(["events"],data => {
+      const current = resolveLink(id,data);
+      if (!current) return false;
+      const {link} = current;
+      event(data,link.partnerId,"link_clicked",{asset:link.asset === "custom" ? "" : link.asset,channel:link.channel,linkId:id,simulated:query.get("sim") === "1"});
+      return current;
+    });
+    if (version !== routeVersion) return;
+    if (rendered === false){ page = {kind:"error"}; missing("Link not recognised","Ask the partner for a current tracked link."); return; }
+    page.result = rendered;
+    landing(rendered);
+    return;
+  }
+  if (path === "/land"){ page = {kind:"land"}; landing(null,query); return; }
+  page = {kind:"error"};
+  missing("Page not found","Open the dashboard to choose a partner.");
+}
+
+function logoChanged(input){
+  const file = input.files[0];
+  const request = ++logoRevision;
+  const current = page;
+  logoBusy = false;
+  logoIssue = "";
+  if (!file) { redrawBrand(false); return; }
+  if (file.size > 300*1024){
+    logoIssue = "Choose a logo no larger than 300 KB.";
+    input.value = ""; redrawBrand(false); return;
+  }
+  const mime = file.type || (/\.svg$/i.test(file.name) ? "image/svg+xml" : /\.png$/i.test(file.name) ? "image/png" : /\.jpe?g$/i.test(file.name) ? "image/jpeg" : "");
+  if (!["image/png","image/jpeg","image/svg+xml"].includes(mime)){
+    logoIssue = "Choose a PNG, JPG or SVG logo.";
+    input.value = ""; redrawBrand(false); return;
+  }
+  logoBusy = true;
+  const reader = new FileReader();
+  function fail(){
+    if (request !== logoRevision || current !== page) return;
+    logoBusy = false;
+    logoIssue = "This file could not be read as a logo.";
+    input.value = "";
+    redrawBrand(false);
+  }
+  reader.onerror = fail;
+  reader.onload = async () => {
+    const logo = reader.result;
+    if (!validLogo(logo)){ fail(); return; }
+    try { await loadImage(logo); } catch (error){ fail(); return; }
+    await prepareLogo(logo);
+    if (request !== logoRevision || current !== page) return;
+    logoBusy = false;
+    draft.logoDataUrl = logo;
+    redrawBrand(false);
+  };
+  reader.readAsDataURL(file.type === mime ? file : file.slice(0,file.size,mime));
+}
+function redrawBrand(debounce){
+  if (!page || page.kind !== "p") return;
+  overrides = true;
+  draftRevision++;
+  clearTimeout(previewTimer);
+  const refresh = () => {
+    const kit = page.kind === "p" && accept(page.id,page.key);
+    if (kit) partnerAssets(partner(page.id),kit);
+  };
+  if (debounce) previewTimer = setTimeout(refresh,150);
+  else refresh();
+}
+// Keep edited text in step with a renamed company or product.
+function swapNames(edits,oldBrand,brand){
+  const swap = value => typeof value !== "string" ? value :
+    value.split(oldBrand.productName).join("\u0000").split(oldBrand.name).join(brand.name).split("\u0000").join(brand.productName);
+  for (const asset of Object.keys(edits)){
+    for (const key of Object.keys(edits[asset])) edits[asset][key] = swap(edits[asset][key]);
+  }
+}
+async function saveBrand(){
+  const at = page, kit = accept(at.id,at.key);
+  if (!kit) return;
+  at.tried = true;
+  const p = partner(at.id), result = getBrand(kit);
+  if (!result.valid || !validProfile(result.profile)){ notify(logoBusy ? "Wait for the logo preview to finish." : "Check the highlighted fields."); return; }
+  const revision = draftRevision;
+  let reset = false;
+  const saved = await useCurrent(["kits","events"],(data,k,id) => {
+    const first = !k.profile;
+    const changed = first || JSON.stringify(result.brand) !== JSON.stringify(k.brand) || JSON.stringify(result.profile) !== JSON.stringify(k.profile);
+    if (changed){
+      const old = k.brand, oldProfile = k.profile;
+      if (k.edits && oldProfile){
+        if (["type","audience","goal"].some(key => oldProfile[key] !== result.profile[key])){ delete k.edits; reset = true; }
+        else swapNames(k.edits,old,result.brand);
+      }
+      k.brand = result.brand;
+      k.profile = result.profile;
+      k.profileSavedAt = new Date().toISOString();
+      event(data,id,"brand_saved");
+    }
+    promote(k,"branded");
+  },at);
+  if (saved === false){ notify("This kit is no longer available."); return; }
+  const next = accept(at.id,at.key);
+  if (page === at && draftRevision === revision){
+    draft = copy(result.brand);
+    draftProfile = copy(result.profile);
+    overrides = null;
+    syncFields(draft,draftProfile);
+    partnerAssets(p,next);
+  }
+  if (!liveNotion.on) notify(reset ? "Saved to Notion. Your text went back to the template." : "Saved to Notion");
+  else if (reset) notify("Your text went back to the template.");
+  syncBrief(at.id,at.key);
+  if (page === at && draftRevision === revision){
+    const back = at.back;
+    at.back = null;
+    showStep(back || kitReach(next),next,true);
+  }
+}
+
+async function logAsset(id,type,interaction){
+  const link = decodeLink(id);
+  if (!link || link.asset === "custom") return;
+  const active = page;
+  await useCurrent(["kits","events"],(data,k,partnerId) => {
+    promote(k,"live");
+    event(data,partnerId,type,{asset:link.asset,channel:link.channel,linkId:id,interaction});
+  },active);
+}
+async function createSelection(scroll){
+  const id = selected, draftKeys = selectionFor(partner(id),state.kits[id]);
+  if (!draftKeys.length) return;
+  await change(["partners","kits","events"], data => {
+    const kit = ensureKit(data,id);
+    if (!kit) return false;
+    kit.assetKeys = draftKeys.slice();
+  });
+  if (setupDrafts.get(id) === draftKeys) setupDrafts.delete(id);
+  if (page.kind !== "vonq") return;
+  refreshPMM();
+  if (selected !== id) return;
+  notify("Launch kit ready to share");
+  if (scroll){
+    $("partner-link").scrollIntoView({block:"nearest"});
+    $("partner-link").focus({preventScroll:true});
+  }
+}
+async function saveProjectLink(){
+  const id = selected, url = notionURL($("notion-project-url").value.trim());
+  const deliveries = notionURL($("notion-deliverables-url")?.value.trim() || "");
+  if (url === null || deliveries === null || (url && deliveries && url === deliveries)){
+    errorAt("notion-link-error","Enter a link to a Notion project page.");
+    return;
+  }
+  const updated = await change(["kits"],data => {
+    if (!data.kits[id]) return false;
+    if (connected) data.kits[id].notionParentURL = url;
+    else {
+      data.kits[id].notionURL = url;
+      data.kits[id].deliverablesURL = deliveries;
+    }
+    return true;
+  });
+  if (!updated) return;
+  if (page.kind === "vonq") refreshPMM();
+  notify(url ? "Notion page saved" : "Notion page cleared");
+}
+async function buildLink(form){
+  const target = safeTarget(form.elements.url.value.trim()), id = form.elements.partner.value;
+  const channelName = form.elements.channel.value, label = form.elements.label.value.trim();
+  errorAt("builder-error","");
+  if (!target || !label || !partner(id) || !channels.includes(channelName)){
+    errorAt("builder-error","Enter a valid http:// or https:// URL and a label."); return;
+  }
+  await change(["partners","kits","events"],data => {
+    const kit = ensureKit(data,id);
+    if (!kit) return false;
+    if (!kit.customLinks) kit.customLinks = [];
+    let newId;
+    do { newId = token(); } while (kit.customLinks.some(link => link.id === newId));
+    kit.customLinks.push({id:newId,url:target,channel:channelName,label});
+  });
+  if (page.kind === "vonq"){
+    form.reset();
+    select(id);
+    notify("Tracked link created");
+  }
+}
+
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-edit]")){ editInput(e.target); return; }
+  if (!e.target.matches("#brand-name,#product-name,#cta,#color,#hex,#partner-type,#kit-audience,#launch-goal,#brand-notes")) return;
+  if (e.target.id === "color") $("hex").value = e.target.value.toUpperCase();
+  if (e.target.id === "hex" && /^#[0-9a-f]{6}$/i.test(e.target.value)) $("color").value = e.target.value;
+  redrawBrand(true);
+});
+document.addEventListener("change", async e => {
+  const input = e.target;
+  if (input.id === "partner-picker"){ select(input.value); return; }
+  if (input.hasAttribute("data-pick-asset")){
+    page.picks = [...view.querySelectorAll("[data-pick-asset]:checked")].map(box => box.dataset.pickAsset);
+    refreshPickCount();
+    return;
+  }
+  if (input.id === "launch-date"){ await setLaunchDate(input.value); return; }
+  if (input.hasAttribute("data-pick")){
+    const included = [...view.querySelectorAll("[data-pick]:checked")].map(checkbox => checkbox.dataset.pick);
+    setupDrafts.set(selected,included);
+    refreshAssetSelection(partner(selected),state.kits[selected]);
+    return;
+  }
+  if (input.id === "logo"){ logoChanged(input); return; }
+  if (input.id === "named-proof"){
+    const id = selected, named = input.checked;
+    await change(["kits"], data => {
+      if (!data.kits[id]) return false;
+      data.kits[id].namedProof = named;
+    });
+    claimChip();
+    return;
+  }
+  if (input.hasAttribute("data-check")){
+    const index = input.dataset.check, checked = input.checked;
+    await useCurrent(["kits"],(data,k) => {
+      if (!k.checklist) k.checklist = {};
+      k.checklist[index] = checked;
+    });
+    const kit = page.kind === "p" && accept(page.id,page.key);
+    if (kit) setEditedUI("checklist",isEdited(kit,"checklist"));
+  }
+  if (input.id === "import-file"){
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      const incoming = JSON.parse(await file.text());
+      if (!validState(migrate(incoming))) throw new Error("Invalid state");
+      await change(stateFields,data => Object.assign(data,incoming));
+      setupDrafts.clear();
+      if (page.kind === "vonq") refreshPMM();
+      notify("Demo imported");
+    } catch (error){ notify("Import failed. Choose a valid Partner Launch Kit JSON export."); }
+  }
+});
+view.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (e.target.id === "brand-form") await saveBrand();
+  if (e.target.id === "link-builder") await buildLink(e.target);
+  if (e.target.id === "notion-link-form") await saveProjectLink();
+});
+
+document.addEventListener("click", async e => {
+  const target = e.target;
+  if (target.closest("#theme")){
+    const next = effectiveDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setPreference("plk_theme",next);
+    themeUI(); return;
+  }
+  if (target.closest("#presenter")){
+    const on = document.body.classList.toggle("presenter");
+    setPreference("plk_presenter",on ? "1" : "0");
+    themeUI(); return;
+  }
+  const previewTrigger = target.closest("[data-preview-asset]");
+  if (previewTrigger){
+    const dialog = $("asset-preview-dialog"), asset = previewTrigger.dataset.previewAsset;
+    dialog.dataset.asset = asset;
+    dialog.showModal();
+    refreshSetupPreview(partner(selected),state.kits[selected],asset);
+    return;
+  }
+  const preset = target.closest("[data-preset]");
+  if (preset){
+    setupDrafts.set(selected,presets[preset.dataset.preset].keys);
+    refreshAssetSelection(partner(selected),state.kits[selected]);
+    return;
+  }
+  const panel = target.closest("[data-panel]");
+  if (panel){
+    openPanel(panel.dataset.panel);
+    view.querySelector('.workspace-nav [data-panel="'+panel.dataset.panel+'"]').focus({preventScroll:true});
+    return;
+  }
+  const partnerStep = target.closest("[data-partner-step]");
+  if (partnerStep && page.kind === "p"){
+    const kit = accept(page.id,page.key);
+    if (kit) showStep(Number(partnerStep.dataset.partnerStep),kit,true);
+    return;
+  }
+  const assetTab = target.closest("[data-asset-tab]");
+  if (assetTab){
+    selectAsset(assetTab.dataset.assetTab);
+    $("asset-list").scrollIntoView({block:"nearest"});
+    return;
+  }
+  const row = target.closest("[data-row]");
+  if (row){
+    select(row.dataset.row);
+    $("detail-title").scrollIntoView({block:"nearest"});
+    $("detail-title").focus({preventScroll:true});
+    return;
+  }
+  const button = target.closest("[data-do]");
+  if (!button) return;
+  const action = button.dataset.do, id = button.dataset.link;
+  if (action === "create") await createSelection(true);
+  if (action === "partner-form"){
+    const id = selected, at = page;
+    const kit = state.kits[id] || await change(["partners","kits","events"], data => ensureKit(data,id));
+    if (kit && page === at){
+      const href = partnerHref(state.kits[id] || kit);
+      if (connected) location.href = href;
+      else location.hash = new URL(href).hash+"&step=brief";
+    }
+  }
+  if (page.kind === "p"){
+    const kit = accept(page.id,page.key);
+    if (action === "edit-brief" && kit){ page.back = page.step; showStep(1,kit,true); }
+    if (action === "pick-all"){
+      view.querySelectorAll("[data-pick-asset]").forEach(box => { box.checked = true; });
+      page.picks = assets.slice();
+      refreshPickCount();
+    }
+    if (action === "pick-continue") await pickContinue();
+    if (action === "reset-asset") await resetAsset(button.dataset.asset);
+    if (action === "approve") await approveKit();
+    if (action === "kit-download") await kitDownload(button.dataset.what);
+  }
+  if (action === "copy-partner" && state.kits[selected]) await clipboard(partnerHref(state.kits[selected]));
+  if (action === "simulate"){
+    const id = selected || "G";
+    await change(stateFields,data => simulate(data,id));
+    if (page.kind === "vonq") refreshPMM();
+    notify("Two weeks of sample activity added");
+  }
+  if (action === "export") jsonExport();
+  if (action === "import") $("import-file").click();
+  if (action === "new-test" && !connected){
+    if (!confirm("Start a new test? This clears every brief and kit in this browser. Pages already in Notion stay.")) return;
+    await change(stateFields,data => Object.assign(data,fresh()));
+    setupDrafts.clear();
+    selected = "G";
+    draft = null; draftProfile = null; overrides = null;
+    await change(["kits","events"],data => ensureKit(data,"G"));
+    location.hash = "#/p/G?k="+state.kits.G.token;
+    notify("New test ready");
+    return;
+  }
+  if (action === "reset"){
+    resetFocus = button;
+    $("reset-dialog").returnValue = "";
+    $("reset-dialog").showModal();
+  }
+  if (action === "defaults" && page.kind === "p"){
+    draft = defaults(partner(page.id)); draftProfile = defaultProfile(partner(page.id)); logoIssue = ""; logoRevision++; logoBusy = false;
+    syncFields(draft); redrawBrand(false);
+  }
+  if (action === "remove-logo" && page.kind === "p"){
+    logoIssue = ""; logoRevision++; logoBusy = false;
+    draft.logoDataUrl = null; $("logo").value = ""; redrawBrand(false); $("logo").focus();
+  }
+  if (action === "copy-tracked"){
+    const current = page;
+    const copied = await clipboard(tracked(id));
+    if (copied && current === page && page.kind === "p") await logAsset(id,"asset_copied","tracked_link");
+  }
+});
+$("reset-dialog").addEventListener("submit", async e => {
+  e.preventDefault();
+  const confirmed = e.submitter.value === "reset";
+  $("reset-dialog").close();
+  if (!confirmed) return;
+  await change(stateFields,data => Object.assign(data,fresh()));
+  setupDrafts.clear();
+  selected = "G";
+  draft = null; draftProfile = null; overrides = null;
+  if (location.hash === "#/vonq") route(); else location.hash = "#/vonq";
+  notify("Fresh demo ready");
+});
+$("reset-dialog").addEventListener("close", () => {
+  if (resetFocus && resetFocus.isConnected) resetFocus.focus({preventScroll:true});
+});
+window.addEventListener("hashchange",route);
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el.matches || !el.matches("[data-dest]") || !page || page.kind !== "p") return;
+  const kit = accept(page.id,page.key), asset = el.dataset.dest, out = view.querySelector('[data-final="'+asset+'"]');
+  if (!kit || !out) return;
+  const v = el.value.trim();
+  out.textContent = v && !safeTarget(v) ? "enter a full link starting with https://" : finalFor(kit,asset,v) || "add a page above";
+});
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (!el.matches || !el.matches("[data-dest]") || !page || page.kind !== "p") return;
+  const asset = el.dataset.dest, v = el.value.trim(), err = view.querySelector('[data-dest-error="'+asset+'"]');
+  if (v && !safeTarget(v)){ err.textContent = "Enter a full link starting with https://"; err.hidden = false; return; }
+  err.hidden = true;
+  await useCurrent(["kits"],(data,k) => {
+    k.destinations = {...(k.destinations || {})};
+    if (v) k.destinations[asset] = v; else delete k.destinations[asset];
+  },page);
+  notify("Link saved");
+});
+
+window.addEventListener("storage",e => {
+  if (e.key === null || stateFields.some(field => keys[field] === e.key)) updateRemote();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeUI);
+
+async function init(){
+  if (!connected && typeof BroadcastChannel === "function"){
+    try {
+      channel = new BroadcastChannel("plk");
+      channel.onmessage = e => { if (e.data && e.data.type === "plk_update") updateRemote(); };
+    } catch (error) {}
+  }
+  state = storedState();
+  // Initialise missing keys, including a storage-write check in a fresh browser.
+  if (!connected && (preference(keys.partners) === null || preference(keys.kits) === null || preference(keys.events) === null)){
+    await change(stateFields,() => {});
+  }
+  const theme = preference("plk_theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  document.body.classList.toggle("presenter",preference("plk_presenter") === "1");
+  themeUI();
+  window.PLK = {runClaimsCheck,encodeLink,decodeLink,contrastRatio,readableText};
+  console.info("Partner Launch Kit claims check",claimChip());
+  await route();
+  if (connected){
+    const refresh = () => {
+      if (document.hidden || !page || !["p","vonq"].includes(page.kind)) return;
+      remoteQueue = remoteQueue.then(async () => {
+        if (await fetchSnapshot()) updateRemote();
+      }).catch(() => {});
+    };
+    setInterval(refresh,3000);
+    document.addEventListener("visibilitychange",refresh);
+  }
+}
+init();
+})();
+</script>
+</body>
+</html>
